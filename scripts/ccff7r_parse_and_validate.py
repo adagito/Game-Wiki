@@ -39,6 +39,7 @@ from ccff7r_compendium_data import (
     build_full_fusion_rules,
     enrich_items_metadata,
 )
+from ccff7r_mission_bosses import MISSION_BOSS_ENEMIES, MISSION_OBJECTIVE_LABELS
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "games" / "crisis-core-reunion" / "data"
@@ -1313,6 +1314,43 @@ def reconcile_relations(
                 if en["id"] not in m["randomEnemyIds"] and en["id"] not in m["bossEnemyIds"]:
                     m["randomEnemyIds"].append(en["id"])
 
+    # Apply authoritative 300-mission Objective Party / Boss assignments and sync enemy spawns
+    genesis_final = enemy_by_id.get("enemy_genesis_final_boss")
+    if genesis_final:
+        genesis_final["spawns"] = [sp for sp in genesis_final["spawns"] if sp.get("missionId") != "M5-1-5"]
+
+    desired_roles: dict[tuple[str, str], str] = {}
+    for m in missions:
+        mid = m["id"]
+        full_pool = set(m.get("bossEnemyIds") or []) | set(m.get("randomEnemyIds") or [])
+        if mid == "M5-1-5":
+            full_pool.discard("enemy_genesis_final_boss")
+        if mid in MISSION_BOSS_ENEMIES:
+            ordered_bosses = [eid for eid in dict.fromkeys(MISSION_BOSS_ENEMIES[mid]) if eid in enemy_by_id]
+            m["bossEnemyIds"] = ordered_bosses
+            m["randomEnemyIds"] = sorted(eid for eid in (full_pool - set(ordered_bosses)) if eid in enemy_by_id)
+        m["objectiveParty"] = MISSION_OBJECTIVE_LABELS.get(mid, "")
+        for eid in m["bossEnemyIds"]:
+            desired_roles[(eid, mid)] = "boss"
+        for eid in m["randomEnemyIds"]:
+            desired_roles[(eid, mid)] = "random"
+
+    for en in enemies:
+        eid = en["id"]
+        seen_mids: set[str] = set()
+        synced_spawns: list[dict[str, str]] = []
+        for sp in en["spawns"]:
+            mid = sp["missionId"]
+            if (eid, mid) not in desired_roles or mid in seen_mids:
+                continue
+            seen_mids.add(mid)
+            synced_spawns.append({"missionId": mid, "role": desired_roles[(eid, mid)]})
+        for (deid, mid), role in desired_roles.items():
+            if deid == eid and mid not in seen_mids:
+                seen_mids.add(mid)
+                synced_spawns.append({"missionId": mid, "role": role})
+        en["spawns"] = synced_spawns
+
     mission_star_overrides = {
         "M1-4-2": 6,
         "M1-4-3": 6,
@@ -1613,6 +1651,7 @@ CURATED_BOSS_GUIDES: dict[str, dict[str, Any]] = {
     },
     "M5-1-5": {
         "targetName": "Genesis",
+        "targetEnemyIds": ["enemy_genesis"],
         "encounterType": "Story Boss",
         "threatRating": "High",
         "summary": "Fast swordsman & mage boss who chains Black Flurry and Dark Energy. Guard his slashes and punish recovery.",
@@ -1714,6 +1753,7 @@ CURATED_BOSS_GUIDES: dict[str, dict[str, Any]] = {
     },
     "M5-2-3": {
         "targetName": "Hollander",
+        "targetEnemyIds": ["enemy_hollander"],
         "encounterType": "Story Boss",
         "threatRating": "High",
         "summary": "Ailment-spamming boss who summons Land Worms and heals himself. Status immunity (Ribbon / Status Ward) trivializes him.",
@@ -1903,33 +1943,35 @@ CURATED_BOSS_GUIDES: dict[str, dict[str, Any]] = {
         "proTip": "Steal or farm safely only after locking in full Stop/Status immunity."
     },
     "M7-6-6": {
-        "targetName": "Diatryma (Plus Magic Pot Genji Shield Encounter)",
+        "targetName": "Dinornis (Plus Magic Pot Genji Shield Encounter)",
+        "targetEnemyIds": ["enemy_dinornis"],
         "encounterType": "Mission Boss",
         "threatRating": "Extreme",
-        "summary": "10★ mission boss Diatryma — and home of the special Magic Pot that awards the Genji Shield!",
+        "summary": "10★ mission boss Dinornis — and home of the special Magic Pot that awards the Genji Shield!",
         "recommendedLoadout": {
             "materia": ["Costly Punch", "Gil Toss", "Octaslash DMW (optional)", "Curaga", "Wall", "Aerial Drain"],
             "accessories": ["Adaman Bangle", "Genji Glove / Brutal", "Ziedrich", "Super Ribbon"],
             "statTargets": "Rec Lv.75+ · HP 50,000+ · VIT 200+ · SPR 200+"
         },
         "weaknessesAndCounters": [
-            "Diatryma hits hard physically and casts high-tier magic — Costly Punch + Wall handles it cleanly.",
+            "Dinornis hits hard physically and casts high-tier magic — Costly Punch + Wall handles it cleanly.",
             "Magic Pot bonus encounter: Must satisfy Gil Toss → Costly Punch → 99,999 damage → Octaslash to earn Genji Shield!"
         ],
         "keyAttacksToWatch": [
-            "Diatryma Aerial Dive & Flare/Energy: Dodge sideways and keep Wall active.",
+            "Dinornis Aerial Dive & Flare/Energy: Dodge sideways and keep Wall active.",
             "Magic Pot Escape: Do NOT attack Magic Pot normally; perform its exact 4 requested moves."
         ],
         "killSteps": [
             "Bring Gil Toss, Costly Punch, and ≥99,999 damage capability (plus Octaslash Materia if hunting Magic Pot).",
-            "For Diatryma: open with Wall + Phoenix Down, dodge its dives, and punch it down with Costly Punch.",
+            "For Dinornis: open with Wall + Phoenix Down, dodge its dives, and punch it down with Costly Punch.",
             "If Magic Pot spawns in random battles, follow its prompts (Gil Toss, Costly Punch, 99,999 hit, Octaslash) to claim Genji Shield."
         ],
         "proTip": "Equip Octaslash DMW Materia (from M1-3-x/Shop) in M7-6-6 to boost Sephiroth's Octaslash rate when Magic Pot asks for it."
     },
     "M9-6-4": {
-        "targetName": "Great Malboro / Emperor Sahagin / Diatryma",
-        "encounterType": "Multi-Target Boss",
+        "targetName": "Great Malboro",
+        "targetEnemyIds": ["enemy_great_malboro"],
+        "encounterType": "Mission Boss",
         "threatRating": "Extreme",
         "summary": "10★ cavern biomegauntlet housing the Genji Glove treasure chest. Bring full status immunity and Costly Punch.",
         "recommendedLoadout": {
@@ -1939,7 +1981,7 @@ CURATED_BOSS_GUIDES: dict[str, dict[str, Any]] = {
         },
         "weaknessesAndCounters": [
             "Great Malboro's Bad Breath inflicts Stop/Death/ailments — Genji Shield or Super Ribbon is essential.",
-            "Costly Punch ignores high endgame VIT/SPR across all targets."
+            "Costly Punch ignores high endgame VIT/SPR across Great Malboro and cavern random encounters."
         ],
         "keyAttacksToWatch": [
             "Bad Breath / Gastric Juice: Instant status lock without Ribbon/Status Ward.",
@@ -1947,8 +1989,8 @@ CURATED_BOSS_GUIDES: dict[str, dict[str, Any]] = {
         ],
         "killSteps": [
             "Grab every chest along the cavern paths (especially Genji Glove!) before fighting the boss marker.",
-            "Pop Phoenix Down + Wall, then focus down Great Malboro first with Costly Punch.",
-            "Clean up Emperor Sahagin and Diatryma using Costly Punch + Aerial Drain sustain."
+            "Pop Phoenix Down + Wall, dodge or clear any Emperor Sahagin and Diatryma random encounters, and rush the boss marker.",
+            "Burn Great Malboro down with Costly Punch + Aerial Drain sustain."
         ],
         "proTip": "Don't forget to open the side chest for Genji Glove — it grants permanent Break Damage Limit & 100% Critical!"
     },
@@ -2179,7 +2221,10 @@ def _select_boss_targets(mission: dict[str, Any], enemy_by_id: dict[str, dict[st
         return []
 
     title_desc = f"{mission.get('title', '')} {mission.get('description', '')}".lower()
-    named = [e for e in cands if len(e["name"]) >= 4 and e["name"].lower() in title_desc]
+    named = [
+        e for e in cands
+        if len(e["name"]) >= 4 and re.search(r"\b" + re.escape(e["name"].lower()) + r"\b", title_desc)
+    ]
     if named:
         named.sort(key=lambda e: (e["stats"].get("hpHard") or 0, e["stats"].get("level") or 0), reverse=True)
         return named[:4]
@@ -2430,7 +2475,7 @@ def attach_mission_boss_guides(
         if curated:
             guide = {
                 "targetName": curated["targetName"],
-                "targetEnemyIds": curated.get("targetEnemyIds") or synth["targetEnemyIds"],
+                "targetEnemyIds": list(curated.get("targetEnemyIds") or m.get("bossEnemyIds") or synth["targetEnemyIds"]),
                 "encounterType": curated["encounterType"],
                 "threatRating": curated["threatRating"],
                 "summary": curated["summary"],
@@ -2442,6 +2487,8 @@ def attach_mission_boss_guides(
             }
         else:
             guide = synth
+        if m.get("bossEnemyIds"):
+            guide["targetEnemyIds"] = list(m["bossEnemyIds"])
         m["bossGuide"] = guide
         if not m["bossEnemyIds"] and guide.get("targetEnemyIds"):
             m["bossEnemyIds"] = list(guide["targetEnemyIds"])
@@ -3687,6 +3734,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--validate-only", action="store_true", help="Only validate existing JSON datasets")
     parser.add_argument("--download-portraits", action="store_true", help="Bundle compact enemy portraits locally for offline PWA")
+    parser.add_argument("--regenerate-assets", action="store_true", help="Regenerate SVG/PNG icon & cover assets")
     args = parser.parse_args()
 
     if args.validate_only:
@@ -3694,7 +3742,8 @@ def main() -> None:
         return
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    generate_visual_assets()
+    if args.regenerate_assets:
+        generate_visual_assets()
 
     print("[1/6] Fetching mission pages (M1–M10)...")
     mission_pages = fetch_pages_by_titles([t for _, t, _ in BRANCH_TITLES])

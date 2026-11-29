@@ -509,6 +509,7 @@ function renderMissionDossier(container, ctx, mission) {
             <div style="min-width:0;">
               <div class="brand-sub">Hard Mode Tactical Kill Guide</div>
               <h2 style="margin:2px 0 4px;">How to Kill: ${escapeHtml(bg.targetName)}</h2>
+              ${mission.objectiveParty ? `<div class="small muted" style="margin:0 0 6px;">Objective Party: <strong style="color:var(--text-primary);">${escapeHtml(mission.objectiveParty)}</strong></div>` : ''}
               <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
                 <span class="pill ${threatPill}">${escapeHtml(bg.encounterType)}</span>
                 <span class="pill ${threatCls}">Threat: ${escapeHtml(bg.threatRating)}</span>
@@ -606,6 +607,7 @@ function renderMissionDossier(container, ctx, mission) {
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <span class="pill ${ready.tone}">${mission.stars}★ · ${ready.label} (Zack Lv.${zack.level})</span>
           <span class="pill pill-cyan">Ch. ${mission.chapterAvailable}+</span>
+          ${mission.objectiveParty ? `<span class="pill pill-danger">Boss: ${escapeHtml(mission.objectiveParty)}</span>` : ''}
           <span class="pill">Unlock: ${escapeHtml(mission.unlockCondition || 'Story progression')}</span>
         </div>
       </div>
