@@ -348,7 +348,7 @@ function renderSidebarZackStatus(gameInstance) {
     <a class="sidebar-zack-card" href="#/game/${escapeHtml(gameInstance.meta.slug)}/suggester" title="Adjust Zack Level & Chapter">
       <div class="sidebar-zack-top">
         <span>Zack Fair</span>
-        <span class="mono" style="color:var(--accent);">Lv.${st.level} · Ch.${st.chapter}</span>
+        <span class="mono sidebar-zack-level">Lv.${st.level} · Ch.${st.chapter}</span>
       </div>
       <div class="progress-track" style="height:5px;">
         <div class="progress-fill" style="width:${pct}%"></div>

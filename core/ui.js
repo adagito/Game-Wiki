@@ -15,26 +15,29 @@ export function escapeHtml(str) {
 export function applyTheme(themeObj = {}) {
   const root = document.documentElement;
   const defaults = {
-    '--bg-primary': '#0c0e12',
-    '--bg-secondary': '#11141a',
-    '--bg-surface': '#161a22',
-    '--bg-elevated': '#1e2430',
-    '--bg-hover': '#252c3b',
-    '--border-subtle': 'rgba(255, 255, 255, 0.08)',
-    '--border-default': 'rgba(255, 255, 255, 0.13)',
-    '--border-strong': 'rgba(255, 255, 255, 0.22)',
-    '--accent': '#4ea89b',
-    '--accent-rgb': '78, 168, 155',
-    '--accent-secondary': '#7b9cc4',
-    '--accent-secondary-rgb': '123, 156, 196',
-    '--accent-warn': '#d49a45',
-    '--accent-warn-rgb': '212, 154, 69',
-    '--accent-danger': '#d46a6a',
-    '--accent-danger-rgb': '212, 106, 106',
-    '--accent-purple': '#a78bca',
-    '--text-primary': '#eceff4',
-    '--text-secondary': '#b8c0cc',
-    '--text-muted': '#7c8798'
+    '--bg-primary': '#FDFCDC',
+    '--bg-secondary': '#F7F4D0',
+    '--bg-surface': '#FFFEF7',
+    '--bg-elevated': '#FEEAD3',
+    '--bg-hover': '#FED9B7',
+    '--border-subtle': 'rgba(0, 129, 167, 0.14)',
+    '--border-default': 'rgba(0, 129, 167, 0.25)',
+    '--border-strong': 'rgba(0, 129, 167, 0.44)',
+    '--accent': '#0081A7',
+    '--accent-rgb': '0, 129, 167',
+    '--accent-teal': '#00AFB9',
+    '--accent-secondary': '#007E87',
+    '--accent-secondary-rgb': '0, 175, 185',
+    '--accent-peach': '#FED9B7',
+    '--accent-coral': '#F07167',
+    '--accent-warn': '#A85410',
+    '--accent-warn-rgb': '224, 154, 95',
+    '--accent-danger': '#C63F35',
+    '--accent-danger-rgb': '240, 113, 103',
+    '--accent-purple': '#F07167',
+    '--text-primary': '#0E2A38',
+    '--text-secondary': '#2B4E5F',
+    '--text-muted': '#537383'
   };
   const merged = { ...defaults, ...themeObj };
   for (const [k, v] of Object.entries(merged)) {
@@ -68,7 +71,12 @@ const ICONS = {
   gamepad: '<line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="18" y1="10" x2="18.01" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
   layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>'
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  package: '<path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/>',
+  smartphone: '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+  puzzle: '<path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>'
 };
 
 export function icon(name, size = 16) {

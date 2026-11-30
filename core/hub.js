@@ -475,10 +475,11 @@ export async function renderHub({ container, registry, router, versionInfo, onSy
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <span class="pill pill-mako mono">v${escapeHtml(versionInfo?.version || '1.0.0')}</span>
-        <button class="btn btn-primary btn-sm" id="hub-sync-btn">⟳ Check GitHub Updates</button>
-        <button class="btn btn-sm" id="hub-export-btn">⬇ Backup Saves</button>
+        <button class="btn btn-primary btn-sm" id="hub-sync-btn">${icon('refresh', 14)}<span>Check GitHub Updates</span></button>
+        <button class="btn btn-sm" id="hub-export-btn">${icon('download', 14)}<span>Backup Saves</span></button>
         <label class="btn btn-sm" style="cursor:pointer;">
-          ⬆ Restore Saves
+          ${icon('upload', 14)}
+          <span>Restore Saves</span>
           <input type="file" id="hub-import-input" accept="application/json" hidden />
         </label>
       </div>
@@ -515,7 +516,7 @@ export async function renderHub({ container, registry, router, versionInfo, onSy
 
     <div class="grid-3">
       <section class="card">
-        <h3 style="margin-top:0;">📦 Hub Build & Release Info</h3>
+        <h3 style="margin-top:0;display:flex;align-items:center;gap:7px;">${icon('package', 17)}<span>Hub Build & Release Info</span></h3>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
           <span class="pill pill-mako mono">Version v${escapeHtml(versionInfo?.version || '1.0.0')}</span>
           ${versionInfo?.buildDate ? `<span class="pill mono">${escapeHtml(versionInfo.buildDate.slice(0, 10))}</span>` : ''}
@@ -527,7 +528,7 @@ export async function renderHub({ container, registry, router, versionInfo, onSy
       </section>
 
       <section class="card">
-        <h3 style="margin-top:0;">📱 Install & Update on Your Phone</h3>
+        <h3 style="margin-top:0;display:flex;align-items:center;gap:7px;">${icon('smartphone', 17)}<span>Install & Update on Your Phone</span></h3>
         <p class="small muted">This hub is a Progressive Web App (PWA) designed to run directly from GitHub Pages. Your checklists, Zack level, and 6+4 builds stay safely in your phone's <code>localStorage</code>.</p>
         <ul class="small" style="padding-left:18px;margin:8px 0 0;">
           <li><strong>iPhone / iPad (Safari):</strong> Open the GitHub Pages URL → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</li>
@@ -537,7 +538,7 @@ export async function renderHub({ container, registry, router, versionInfo, onSy
       </section>
 
       <section class="card">
-        <h3 style="margin-top:0;">🧩 How to Add a New Game</h3>
+        <h3 style="margin-top:0;display:flex;align-items:center;gap:7px;">${icon('puzzle', 17)}<span>How to Add a New Game</span></h3>
         <p class="small muted">Adding a new game never touches the core engine. Drop a folder and register it:</p>
         <pre class="small mono" style="background:var(--bg-secondary);padding:10px;border-radius:8px;overflow-x:auto;border:1px solid var(--border-subtle);margin:0;">1. Create folder: games/&lt;game-slug&gt;/
    ├── config.json   (theme + tabs)

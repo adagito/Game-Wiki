@@ -110,9 +110,9 @@ export function renderDashboardView(container, ctx) {
       <section class="card card-glow" style="margin-bottom:16px;">
         <div class="grid-3" style="align-items:center;margin-bottom:14px;">
           <div>
-            <label class="small muted">Zack Level: <strong class="mono" style="color:var(--accent);font-size:1.05rem;">Lv. ${zack.level}</strong></label>
+            <label class="small muted" for="dash-lv">Zack Level: <strong id="dash-lv-val" class="mono" style="color:var(--accent);font-size:1.05rem;">Lv. ${zack.level}</strong></label>
             <input type="range" id="dash-lv" min="1" max="99" value="${zack.level}" style="width:100%;margin-top:6px;accent-color:var(--accent);" />
-            ${zackStatRow ? `<div class="small muted mono" style="margin-top:4px;">Base: HP ${zackStatRow.hp.toLocaleString()} · MP ${zackStatRow.mp} · AP ${zackStatRow.ap} · ATK/VIT/MAG/SPR ${zackStatRow.atk}</div>` : ''}
+            <div id="dash-lv-stats" class="small muted mono" style="margin-top:4px;">${zackStatRow ? `Base: HP ${zackStatRow.hp.toLocaleString()} · MP ${zackStatRow.mp} · AP ${zackStatRow.ap} · ATK/VIT/MAG/SPR ${zackStatRow.atk}` : ''}</div>
           </div>
           <div>
             <label class="small muted">Story Chapter</label>
@@ -247,7 +247,20 @@ export function renderDashboardView(container, ctx) {
       </section>
     `;
 
-    container.querySelector('#dash-lv')?.addEventListener('change', (e) => {
+    const dashLvInput = container.querySelector('#dash-lv');
+    dashLvInput?.addEventListener('input', (e) => {
+      const lv = Number(e.target.value) || 1;
+      const valEl = container.querySelector('#dash-lv-val');
+      if (valEl) valEl.textContent = `Lv. ${lv}`;
+      const row = (extra.mechanics?.zackBaseStats || []).find((r) => r.level === lv);
+      const statsEl = container.querySelector('#dash-lv-stats');
+      if (statsEl) {
+        statsEl.textContent = row
+          ? `Base: HP ${row.hp.toLocaleString()} · MP ${row.mp} · AP ${row.ap} · ATK/VIT/MAG/SPR ${row.atk}`
+          : '';
+      }
+    });
+    dashLvInput?.addEventListener('change', (e) => {
       ctx.storage.set('zackLevel', Number(e.target.value) || 1);
       window.dispatchEvent(new CustomEvent('wiki:zack-updated'));
       render();

@@ -17,11 +17,11 @@
         "True Materia Fusion Engine & Live 6+4 Build Stat Calculator"
       ],
       "theme": {
-        "name": "Obsidian & Mako Slate",
-        "accent": "#4ea89b",
-        "accentSecondary": "#7b9cc4",
-        "bgPrimary": "#0c0e12",
-        "bgSurface": "#161a22"
+        "name": "Coastal Cerulean & Cream",
+        "accent": "#0081A7",
+        "accentSecondary": "#00AFB9",
+        "bgPrimary": "#FDFCDC",
+        "bgSurface": "#FFFEF7"
       },
       "coverArt": "games/crisis-core-reunion/assets/cover.svg",
       "tags": ["Action RPG", "100% Compendium", "Hard Mode", "300 Missions", "51 Trophies"],
