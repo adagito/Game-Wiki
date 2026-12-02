@@ -84,12 +84,14 @@ export async function createGameModule({ meta, config, storage, router }) {
   }
 
   /**
-   * Computes resulting Materia (and rule explanation) for any Materia A + Materia B + optional Mastered flags.
+   * Computes resulting Materia (and rule explanation) for any Materia A (Slot 1) + Materia B (Slot 2) + Mastered flags.
+   * Respects order-sensitive Crisis Core rules (orderedOverrides) and reports when swapping slots changes the output.
    */
-  function computeMateriaFusion(matAId, masteredA = false, matBId, masteredB = false, catalystId = null) {
+  function computeMateriaFusionCore(matAId, masteredA = false, matBId, masteredB = false, catalystId = null) {
     const catMap = fusionRules?.materiaCatalog || {};
     const classDefs = fusionRules?.classDefinitions || {};
     const classMatrix = fusionRules?.classMatrix || {};
+    const orderedOverrides = fusionRules?.orderedOverrides || [];
     const overrides = fusionRules?.specialOverrides || [];
 
     const mA = itemById.get(matAId);
@@ -100,11 +102,60 @@ export async function createGameModule({ meta, config, storage, router }) {
       return { resultItem: mA || null, resultClass: infoA?.fusionClass || '—', targetGrade: 1, reason: 'Select two valid Materia.' };
     }
 
-    // 1. Check exact special overrides (symmetric)
+    const cA = infoA.fusionClass;
+    const cB = infoB.fusionClass;
+    const aL = mA.name.toLowerCase();
+    const bL = mB.name.toLowerCase();
+
+    // 0. Check order-sensitive overrides (Slot 1 -> Slot 2 strictly)
+    for (const ov of orderedOverrides) {
+      if (ov.requireMastered && !(masteredA && masteredB)) continue;
+      const matchS1Name = !ov.slot1Name || aL === ov.slot1Name.toLowerCase();
+      const matchS2Name = !ov.slot2Name || bL === ov.slot2Name.toLowerCase();
+      const matchS1Cls = !ov.slot1Class || cA === ov.slot1Class;
+      const matchS2Cls = !ov.slot2Class || cB === ov.slot2Class;
+      const matchS2ClsList = !ov.slot2Classes || ov.slot2Classes.includes(cB);
+      if (matchS1Name && matchS2Name && matchS1Cls && matchS2Cls && matchS2ClsList) {
+        if (ov.keepSlot1) {
+          return {
+            resultItem: mA,
+            resultClass: cA,
+            targetGrade: infoA.grade || 8,
+            reason: ov.note
+          };
+        }
+        if (ov.bumpSlot2Grade || ov.forceSlot2Grade) {
+          const rows = classDefs[cB] || [];
+          const wantGrade = ov.forceSlot2Grade || Math.min(8, (infoB.grade || 1) + ov.bumpSlot2Grade);
+          const chosen =
+            rows.find((r) => r.grade === wantGrade && r.itemId) ||
+            [...rows].reverse().find((r) => r.grade <= wantGrade && r.itemId) ||
+            rows.find((r) => r.itemId);
+          const rItem = chosen?.itemId ? itemById.get(chosen.itemId) : mB;
+          return {
+            resultItem: rItem,
+            resultClass: cB,
+            targetGrade: chosen?.grade || wantGrade,
+            reason: ov.note
+          };
+        }
+        if (ov.resultId && itemById.has(ov.resultId)) {
+          const rItem = itemById.get(ov.resultId);
+          return {
+            resultItem: rItem,
+            resultClass: catMap[rItem.id]?.fusionClass || 'Special',
+            targetGrade: catMap[rItem.id]?.grade || 8,
+            reason: ov.note
+          };
+        }
+      }
+    }
+
+    // 1. Check symmetric special overrides
     for (const ov of overrides) {
       if (ov.matchClasses) {
         const [c1, c2] = ov.matchClasses;
-        if ((infoA.fusionClass === c1 && infoB.fusionClass === c2) || (infoA.fusionClass === c2 && infoB.fusionClass === c1)) {
+        if ((cA === c1 && cB === c2) || (cA === c2 && cB === c1)) {
           const rItem = itemById.get(ov.resultId);
           if (rItem) {
             return {
@@ -118,8 +169,6 @@ export async function createGameModule({ meta, config, storage, router }) {
       }
       if (ov.matchNames) {
         const [n1, n2] = ov.matchNames.map((s) => s.toLowerCase());
-        const aL = mA.name.toLowerCase();
-        const bL = mB.name.toLowerCase();
         if ((aL === n1 && bL === n2) || (aL === n2 && bL === n1)) {
           const rItem = itemById.get(ov.resultId);
           if (rItem) {
@@ -134,17 +183,14 @@ export async function createGameModule({ meta, config, storage, router }) {
       }
     }
 
-    // 2. Class lookup + Grade calculation
-    const cA = infoA.fusionClass;
-    const cB = infoB.fusionClass;
-    let resClass = classMatrix[cA]?.[cB] || classMatrix[cB]?.[cA] || cA;
+    // 2. Class lookup (Slot 1 wins unmapped ties) + Grade calculation
+    const resClass = classMatrix[cA]?.[cB] || classMatrix[cB]?.[cA] || cA;
 
     // 3. Target grade: max(gradeA, gradeB) + mastered bonus (+1 each, max 8)
     const masterBonus = (masteredA ? 1 : 0) + (masteredB ? 1 : 0);
     const baseGrade = Math.max(infoA.grade || 1, infoB.grade || 1);
     const targetGrade = Math.max(1, Math.min(8, baseGrade + masterBonus));
 
-    // Catalyst grade floor (if high-tier item pushes grade)
     const catItem = catalystId ? itemById.get(catalystId) : null;
     const catBoost = catItem?.category === 'max-tier-fusion' ? 1 : 0;
     const finalGrade = Math.max(1, Math.min(8, Math.max(targetGrade, baseGrade + catBoost)));
@@ -166,6 +212,21 @@ export async function createGameModule({ meta, config, storage, router }) {
       resultClass: resClass,
       targetGrade: finalGrade,
       reason
+    };
+  }
+
+  function computeMateriaFusion(matAId, masteredA = false, matBId, masteredB = false, catalystId = null) {
+    const primary = computeMateriaFusionCore(matAId, masteredA, matBId, masteredB, catalystId);
+    const swapped = computeMateriaFusionCore(matBId, masteredB, matAId, masteredA, catalystId);
+    const orderSensitive = Boolean(
+      primary.resultItem &&
+      swapped.resultItem &&
+      primary.resultItem.id !== swapped.resultItem.id
+    );
+    return {
+      ...primary,
+      orderSensitive,
+      swappedResultName: orderSensitive ? swapped.resultItem.name : null
     };
   }
 
@@ -275,6 +336,62 @@ export async function createGameModule({ meta, config, storage, router }) {
     storage.set('completedMissions', completed);
     window.dispatchEvent(new CustomEvent('wiki:zack-updated'));
     return completed[missionId];
+  }
+
+  function setMissionsCompleteBulk(missionIds, done = true) {
+    const completed = storage.get('completedMissions', {});
+    let changed = 0;
+    for (const mid of missionIds) {
+      if (Boolean(completed[mid]) !== Boolean(done)) {
+        completed[mid] = Boolean(done);
+        changed++;
+      }
+    }
+    storage.set('completedMissions', completed);
+    window.dispatchEvent(new CustomEvent('wiki:zack-updated'));
+    return changed;
+  }
+
+  function getChapterPreflightWarnings(fromChapter, toChapter) {
+    if (toChapter <= fromChapter) return { missables: [], trophies: [], shops: [], mails: [], isPoNR: false };
+    const missDone = storage.get('missablesDone', {});
+    const trDone = storage.get('trophiesDone', {});
+    const shDone = storage.get('unlockedShops', { shop_shinra_shop: true });
+    const mailDone = storage.get('mailDone', {});
+
+    const inWindow = (chStr) => {
+      const nums = (String(chStr || '').match(/\d+/g) || []).map(Number);
+      if (!nums.length) return false;
+      const lastCh = nums[nums.length - 1];
+      return lastCh >= fromChapter && lastCh < toChapter;
+    };
+
+    const missables = (guides.missablesByChapter || []).filter((ms) => {
+      if (missDone[ms.id]) return false;
+      if (fromChapter <= 7 && toChapter > 7 && String(ms.chapter || '').includes('CRITICAL')) return true;
+      return inWindow(ms.chapter);
+    });
+
+    const trophies = (extra.trophies || []).filter((tr) => !trDone[tr.id] && tr.missable && inWindow(tr.chapter));
+
+    const missableShops = (shops || []).filter((sh) => {
+      if (!sh.missable || shDone[sh.id]) return false;
+      return Number(sh.chapterAvailable || 1) <= fromChapter && fromChapter < toChapter;
+    });
+
+    const mails = (extra.mailSenders || []).filter((ms) => {
+      if (!ms.missable || mailDone[ms.id]) return false;
+      if (fromChapter <= 7 && toChapter > 7 && String(ms.chapters || '').includes('7')) return true;
+      return inWindow(ms.chapters);
+    });
+
+    return {
+      missables,
+      trophies,
+      shops: missableShops,
+      mails,
+      isPoNR: fromChapter <= 7 && toChapter > 7
+    };
   }
 
   function evaluateHardModeReadiness(mission, zackLevel) {
@@ -478,6 +595,8 @@ export async function createGameModule({ meta, config, storage, router }) {
     getZackState,
     getSidebarStatus,
     toggleMissionComplete,
+    setMissionsCompleteBulk,
+    getChapterPreflightWarnings,
     evaluateHardModeReadiness
   };
 
@@ -491,6 +610,7 @@ export async function createGameModule({ meta, config, storage, router }) {
         title: sc.title,
         subtitle: `${sc.location} · ${sc.summary}`,
         keywords: `${(sc.keyObjectives || []).join(' ')} ${(sc.storyPickups || []).join(' ')} ${sc.missableAlert || ''}`,
+        spoilerChapter: sc.chapter,
         route: `#/game/${meta.slug}/story/${encodeURIComponent(sc.id)}`
       });
     }
@@ -523,7 +643,7 @@ export async function createGameModule({ meta, config, storage, router }) {
         typeLabel: `Mini-Game (${mg.chapter})`,
         title: mg.title,
         subtitle: mg.summary,
-        keywords: `${mg.trophy || ''} ${(mg.steps || []).join(' ')} safe code seven wonders flower wagon squats`,
+        keywords: `${mg.trophy || ''} ${(mg.steps || []).join(' ')} safe code seven wonders flower wagon squats wutai spies`,
         route: `#/game/${meta.slug}/story/minigames`
       });
     }
@@ -580,6 +700,7 @@ export async function createGameModule({ meta, config, storage, router }) {
         title: en.name,
         subtitle: `Lv.${en.stats?.level ?? '?'} · Hard HP ${en.stats?.hpHard ?? '?'} · ${(en.spawns || []).map((s) => s.missionId).slice(0, 4).join(', ') || (en.storyLocations || []).join(', ')}`,
         keywords: `${en.family} ${(en.affinities?.weak || []).join(' ')} ${(en.storyLocations || []).join(' ')}`,
+        spoilerChapter: en.storyChapter || null,
         route: `#/game/${meta.slug}/enemies/${encodeURIComponent(en.id)}`
       });
     }
@@ -602,6 +723,7 @@ export async function createGameModule({ meta, config, storage, router }) {
         title: `${d.name} (${d.limitBreak})`,
         subtitle: d.unlockCondition,
         keywords: d.missable ? 'missable dmw genji armor' : 'dmw',
+        spoilerChapter: d.unlockChapter || null,
         route: `#/game/${meta.slug}/compendium/dmw`
       });
     }
@@ -668,7 +790,7 @@ export async function createGameModule({ meta, config, storage, router }) {
         renderGuidesView(container, ctx, entityId);
         break;
       case 'fusion-tracker':
-        renderFusionTrackerView(container, ctx);
+        renderFusionTrackerView(container, ctx, entityId);
         break;
       default:
         renderDashboardView(container, ctx);

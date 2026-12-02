@@ -5,6 +5,7 @@ import {
   openLightbox,
   renderDossierNavBar,
   renderSortableTable,
+  showToast,
   wireDossierNavBar
 } from '../../../core/ui.js';
 
@@ -20,6 +21,7 @@ export function renderMissionsView(container, ctx, selectedMissionId = null) {
   if (!ctx.viewState.missions) {
     ctx.viewState.missions = {
       activeBranch: 'ALL',
+      viewMode: ctx.storage.get('missionsViewMode', 'list'),
       starFilter: 'all',
       chapterFilter: 'all',
       readinessFilter: 'all',
@@ -39,10 +41,14 @@ export function renderMissionsView(container, ctx, selectedMissionId = null) {
       <div>
         <div class="brand-sub">Hard Mode Tactical Index</div>
         <h1>Missions Explorer (All 300)</h1>
-        <p class="muted small" style="margin:4px 0 0;">Readiness badges evaluate against Zack Lv. <strong>${zack.level}</strong> · Ch. <strong>${zack.chapter}</strong> (use "Unlockable Now" to see next playable chains).</p>
+        <p class="muted small" style="margin:4px 0 0;">Readiness badges evaluate against Zack Lv. <strong>${zack.level}</strong> · Ch. <strong>${zack.chapter}</strong> (use "Unlockable Now" or Unlock Tree to trace dependencies).</p>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span class="pill pill-mako mono" id="missions-progress-pill">${doneCount} / ${ctx.data.missions.length} Cleared</span>
+        <div class="seg-tabs" style="margin:0;">
+          <button class="seg-tab ${vs.viewMode === 'list' ? 'active' : ''}" id="m-mode-list">Table View</button>
+          <button class="seg-tab ${vs.viewMode === 'tree' ? 'active' : ''}" id="m-mode-tree">${icon('git-branch', 13)} Unlock Tree</button>
+        </div>
       </div>
     </div>
 
@@ -81,19 +87,23 @@ export function renderMissionsView(container, ctx, selectedMissionId = null) {
           <option value="todo" ${vs.statusFilter === 'todo' ? 'selected' : ''}>Incomplete Only</option>
           <option value="done" ${vs.statusFilter === 'done' ? 'selected' : ''}>Cleared Only</option>
         </select>
+        <button type="button" class="btn btn-sm" id="mission-bulk-clear" title="Mark all currently filtered missions cleared">${icon('check', 13)} Mark Shown Cleared</button>
         <button type="button" class="btn btn-ghost btn-sm" id="mission-reset" hidden>${icon('filter-x', 14)} Reset</button>
       </div>
     </div>
 
+    <div id="missions-tree-host" hidden></div>
     <div class="desktop-table-wrap" id="missions-table-host"></div>
     <div class="mobile-card-list" id="missions-mobile-host"></div>
   `;
 
+  const treeHost = container.querySelector('#missions-tree-host');
   const host = container.querySelector('#missions-table-host');
   const mobileHost = container.querySelector('#missions-mobile-host');
   const countEl = container.querySelector('#mission-count');
   const progressPill = container.querySelector('#missions-progress-pill');
   const resetBtn = container.querySelector('#mission-reset');
+  const bulkClearBtn = container.querySelector('#mission-bulk-clear');
   const filterBar = container.querySelector('#mission-filter-bar');
   const filterToggle = container.querySelector('#mission-filter-toggle');
   const filterBadge = container.querySelector('#mission-filter-badge');
@@ -145,6 +155,124 @@ export function renderMissionsView(container, ctx, selectedMissionId = null) {
     });
 
     countEl.textContent = `${filtered.length} shown`;
+
+    if (vs.viewMode === 'tree') {
+      if (treeHost) treeHost.hidden = false;
+      if (host) host.style.display = 'none';
+      if (mobileHost) mobileHost.style.display = 'none';
+
+      if (!filtered.length) {
+        treeHost.innerHTML = '<div class="empty-state">No missions match your current filters.</div>';
+        return;
+      }
+
+      // Group filtered missions by sub-group (e.g., M1-1, M1-2)
+      const groupsMap = new Map();
+      for (const m of filtered) {
+        const sgKey = m.id.split('-').slice(0, 2).join('-');
+        if (!groupsMap.has(sgKey)) {
+          groupsMap.set(sgKey, { key: sgKey, branchName: m.branchName, subGroup: m.subGroup || sgKey, list: [] });
+        }
+        groupsMap.get(sgKey).list.push(m);
+      }
+
+      const legendHtml = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;" class="small">
+          <span class="pill pill-mako">Cleared</span>
+          <span class="pill pill-cyan">Unlockable Now</span>
+          <span class="pill">Locked (Prereq Pending)</span>
+          <span class="pill pill-warn">Dashed = NPC / Hidden Trigger</span>
+        </div>
+      `;
+
+      treeHost.innerHTML = `
+        ${legendHtml}
+        <div class="mission-tree-branch">
+          ${Array.from(groupsMap.values())
+            .map((grp) => {
+              const gDone = grp.list.filter((m) => completed[m.id]).length;
+              const allDone = gDone === grp.list.length;
+              const idsCsv = grp.list.map((m) => m.id).join(',');
+              return `
+                <section class="mission-tree-subgroup">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <div>
+                      <strong class="mono" style="color:var(--accent);">${escapeHtml(grp.key)}</strong>
+                      <span class="small muted"> · ${escapeHtml(grp.branchName)}${grp.subGroup && grp.subGroup !== grp.key ? ` — ${escapeHtml(grp.subGroup)}` : ''}</span>
+                    </div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="pill ${allDone ? 'pill-mako' : 'pill-cyan'} mono">${gDone}/${grp.list.length}</span>
+                      <button type="button" class="btn btn-sm" data-bulk-group="${escapeHtml(idsCsv)}" data-bulk-val="${allDone ? '0' : '1'}">
+                        ${allDone ? 'Unmark Group' : 'Mark Group Cleared'}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mission-tree-row">
+                    ${grp.list
+                      .map((m, idx) => {
+                        const isDone = Boolean(completed[m.id]);
+                        const prereqs = m.prerequisiteMissionIds || [];
+                        const isOpen = !isDone && m.chapterAvailable <= zack.chapter && prereqs.every((pid) => completed[pid]);
+                        const isNpc = !prereqs.length && /npc|talk|spy|cactuar|tonberry|missable|mail/i.test(`${m.unlockCondition || ''} ${m.routeNotes || ''}`);
+                        const cls = [
+                          'mission-tree-node',
+                          isDone ? 'is-done' : isOpen ? 'is-open' : 'is-locked',
+                          isNpc ? 'is-npc' : ''
+                        ].join(' ');
+                        const arrow = idx < grp.list.length - 1 ? '<span class="mission-tree-arrow">→</span>' : '';
+                        return `
+                          <a class="${cls}" href="#/game/${escapeHtml(ctx.meta.slug)}/missions/${encodeURIComponent(m.id)}">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+                                <input type="checkbox" data-toggle-mid="${escapeHtml(m.id)}" ${isDone ? 'checked' : ''} aria-label="Mark ${escapeHtml(m.id)} complete" />
+                                <strong class="mono small">${escapeHtml(m.id)}</strong>
+                              </label>
+                              <span class="pill ${isDone ? 'pill-mako' : isOpen ? 'pill-cyan' : ''}" style="font-size:0.68rem;padding:1px 5px;">${m.stars}★</span>
+                            </div>
+                            <div class="small" style="font-weight:600;line-height:1.25;">${escapeHtml(m.title)}</div>
+                            <div class="small muted" style="font-size:0.71rem;margin-top:auto;">
+                              ${m.clearReward?.rawLabel ? `★ ${escapeHtml(m.clearReward.rawLabel)}` : `Ch.${m.chapterAvailable}+`}
+                            </div>
+                          </a>
+                          ${arrow}
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </section>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+      treeHost.querySelectorAll('[data-toggle-mid]').forEach((chk) => {
+        chk.addEventListener('click', (e) => e.stopPropagation());
+        chk.addEventListener('change', () => {
+          ctx.toggleMissionComplete(chk.dataset.toggleMid);
+          const nowDone = Object.values(ctx.storage.get('completedMissions', {})).filter(Boolean).length;
+          progressPill.textContent = `${nowDone} / ${ctx.data.missions.length} Cleared`;
+          update();
+        });
+      });
+
+      treeHost.querySelectorAll('[data-bulk-group]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ids = btn.dataset.bulkGroup.split(',').filter(Boolean);
+          const markDone = btn.dataset.bulkVal === '1';
+          const changed = ctx.setMissionsCompleteBulk(ids, markDone);
+          const nowDone = Object.values(ctx.storage.get('completedMissions', {})).filter(Boolean).length;
+          progressPill.textContent = `${nowDone} / ${ctx.data.missions.length} Cleared`;
+          showToast(`${markDone ? 'Marked' : 'Unmarked'} ${changed} mission(s)`);
+          update();
+        });
+      });
+      return;
+    }
+
+    if (treeHost) treeHost.hidden = true;
+    if (host) host.style.display = '';
+    if (mobileHost) mobileHost.style.display = '';
 
     renderSortableTable({
       container: host,
@@ -314,6 +442,51 @@ export function renderMissionsView(container, ctx, selectedMissionId = null) {
       }
     }
   }
+
+  container.querySelector('#m-mode-list')?.addEventListener('click', (e) => {
+    vs.viewMode = 'list';
+    ctx.storage.set('missionsViewMode', 'list');
+    e.currentTarget.classList.add('active');
+    container.querySelector('#m-mode-tree')?.classList.remove('active');
+    update();
+  });
+  container.querySelector('#m-mode-tree')?.addEventListener('click', (e) => {
+    vs.viewMode = 'tree';
+    ctx.storage.set('missionsViewMode', 'tree');
+    e.currentTarget.classList.add('active');
+    container.querySelector('#m-mode-list')?.classList.remove('active');
+    update();
+  });
+
+  bulkClearBtn?.addEventListener('click', () => {
+    const completed = ctx.storage.get('completedMissions', {});
+    const q = vs.search.trim().toLowerCase();
+    const toMark = ctx.data.missions
+      .filter((m) => {
+        if (vs.activeBranch !== 'ALL' && m.branch !== vs.activeBranch) return false;
+        if (vs.starFilter !== 'all' && m.stars !== Number(vs.starFilter)) return false;
+        if (vs.chapterFilter !== 'all' && m.chapterAvailable > Number(vs.chapterFilter)) return false;
+        const ready = ctx.evaluateHardModeReadiness(m, zack.level);
+        if (vs.readinessFilter !== 'all' && ready.key !== vs.readinessFilter) return false;
+        const isDone = Boolean(completed[m.id]);
+        if (vs.statusFilter === 'todo' && isDone) return false;
+        if (vs.statusFilter === 'done' && !isDone) return false;
+        if (vs.statusFilter === 'unlockable') {
+          if (isDone || m.chapterAvailable > zack.chapter) return false;
+          if (!(m.prerequisiteMissionIds || []).every((pid) => completed[pid])) return false;
+        }
+        if (!q) return true;
+        return `${m.id} ${m.title} ${m.clearReward?.rawLabel || ''}`.toLowerCase().includes(q);
+      })
+      .map((m) => m.id);
+    if (!toMark.length) return;
+    if (toMark.length > 30 && !window.confirm(`Mark all ${toMark.length} shown missions as Cleared?`)) return;
+    const changed = ctx.setMissionsCompleteBulk(toMark, true);
+    const nowDone = Object.values(ctx.storage.get('completedMissions', {})).filter(Boolean).length;
+    progressPill.textContent = `${nowDone} / ${ctx.data.missions.length} Cleared`;
+    showToast(`Marked ${changed} mission(s) cleared`);
+    update();
+  });
 
   filterToggle?.addEventListener('click', () => {
     vs.filtersOpen = !vs.filtersOpen;
@@ -634,7 +807,14 @@ function renderMissionDossier(container, ctx, mission) {
       upstreamChain.length || downstreamList.length
         ? `
       <section class="card" style="margin-bottom:16px;">
-        <h3 style="margin-top:0;">Mission Unlock Chain</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3 style="margin:0;">Mission Unlock Chain</h3>
+          ${
+            upstreamChain.some((pm) => !zack.completedMissions[pm.id])
+              ? `<button type="button" class="btn btn-sm" id="btn-mark-upstream">${icon('check', 13)} Mark ${upstreamChain.filter((pm) => !zack.completedMissions[pm.id]).length} Prereq(s) Cleared</button>`
+              : ''
+          }
+        </div>
         <div class="grid-2">
           <div class="sub-panel">
             <div class="small muted" style="margin-bottom:6px;">Prerequisites to Reach ${escapeHtml(mission.id)}</div>
@@ -726,6 +906,13 @@ function renderMissionDossier(container, ctx, mission) {
   `;
 
   wireDossierNavBar(container, ctx.router);
+
+  container.querySelector('#btn-mark-upstream')?.addEventListener('click', () => {
+    const ids = upstreamChain.map((pm) => pm.id);
+    const changed = ctx.setMissionsCompleteBulk(ids, true);
+    showToast(`Marked ${changed} prerequisite mission(s) cleared`);
+    renderMissionDossier(container, ctx, mission);
+  });
 
   container.querySelector('#dossier-toggle-done')?.addEventListener('click', (e) => {
     const now = ctx.toggleMissionComplete(mission.id);

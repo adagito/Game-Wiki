@@ -9,13 +9,23 @@
     "SPR",
     "LCK"
   ],
+  "statPriority": [
+    "HP%",
+    "MP%",
+    "AP%",
+    "ATK",
+    "VIT",
+    "MAG",
+    "SPR",
+    "LCK"
+  ],
   "rulesNotes": [
-    "Resulting Materia depends on both Fusion Classes AND the highest Grade (1–8) between the two Materia (Mastered Materia each add +1 Grade, up to +2!).",
+    "Resulting Materia depends on Fusion Classes, Slot 1 vs. Slot 2 order, AND the highest Grade (1–8) between the two Materia (Mastered Materia each add +1 Grade, up to +2!).",
+    "Stat Inheritance compares effective magnitude (% stats divided by 10 vs. flat stats). Ties break by Stat Rank Priority: HP% > MP% > AP% > ATK > VIT > MAG > SPR > LCK.",
     "Consumables (Potion, Hi-Potion, X-Potion, Ether, Soma, Elixir) ONLY amplify an existing matching stat bonus on one of the fused Materia. On two +0 Materia they add +0.",
-    "Mako Stones add +1 per 5 stones (max +40) or +10% per 5 stones (max +400%).",
-    "Stat Stones add +1 per 3 stones (max +66) or +10% per 3 stones (max +660%).",
-    "Max-tier fusion items (Hero Drink, Adamantite, Dark Matter, Mythril, Gysahl Greens, Fat Chocobo Feather, Lunar Harp, Zeio Nut) add +1 (max +100) or +10% (max +999%) per item.",
-    "When building a Libra transfer Materia, stop at +98 (or +980% HP) so it remains open to item conversion during final fusion."
+    "Mako Stones add +1 per 5 stones (max +40) or +10% per 5 stones (max +400%). Stat Stones add +1 per 3 stones (max +66) or +10% per 3 stones (max +660%).",
+    "Max-tier fusion items (Hero Drink, Adamantite, Dark Matter, Mythril, Gysahl Greens, Fat Chocobo Feather, Lunar Harp, Zeio Nut) add +1 (max +100) or +10% (max +999%) per item AND can convert a +98/980% stat to their own stat with just 1–2 items!",
+    "When building a Libra transfer Materia, stop at +98 (or +980% HP) so it remains open to 1-item stat conversion during final fusion."
   ],
   "classOrder": [
     "Fire",
@@ -2408,37 +2418,9 @@
       "grade": 7,
       "dmwOnly": true
     },
-    "item_hellfire": {
-      "itemId": "item_hellfire",
-      "name": "Hellfire",
-      "fusionClass": "DMW",
-      "grade": 8,
-      "dmwOnly": true
-    },
-    "item_megaflare": {
-      "itemId": "item_megaflare",
-      "name": "Megaflare",
-      "fusionClass": "DMW",
-      "grade": 8,
-      "dmwOnly": true
-    },
-    "item_zantetsuken": {
-      "itemId": "item_zantetsuken",
-      "name": "Zantetsuken",
-      "fusionClass": "DMW",
-      "grade": 8,
-      "dmwOnly": true
-    },
-    "item_rebirth_flame": {
-      "itemId": "item_rebirth_flame",
-      "name": "Rebirth Flame",
-      "fusionClass": "DMW",
-      "grade": 8,
-      "dmwOnly": true
-    },
-    "item_exaflare": {
-      "itemId": "item_exaflare",
-      "name": "Exaflare",
+    "item_1000_needles": {
+      "itemId": "item_1000_needles",
+      "name": "1000 Needles",
       "fusionClass": "DMW",
       "grade": 8,
       "dmwOnly": true
@@ -2450,23 +2432,37 @@
       "grade": 8,
       "dmwOnly": true
     },
-    "item_1000_needles": {
-      "itemId": "item_1000_needles",
-      "name": "1000 Needles",
-      "fusionClass": "DMW",
-      "grade": 8,
-      "dmwOnly": true
-    },
-    "item_murderous_thrust": {
-      "itemId": "item_murderous_thrust",
-      "name": "Murderous Thrust",
-      "fusionClass": "DMW",
-      "grade": 8,
-      "dmwOnly": true
-    },
     "item_courage_boost": {
       "itemId": "item_courage_boost",
       "name": "Courage Boost!",
+      "fusionClass": "DMW",
+      "grade": 8,
+      "dmwOnly": true
+    },
+    "item_exaflare": {
+      "itemId": "item_exaflare",
+      "name": "Exaflare",
+      "fusionClass": "DMW",
+      "grade": 8,
+      "dmwOnly": true
+    },
+    "item_hellfire": {
+      "itemId": "item_hellfire",
+      "name": "Hellfire",
+      "fusionClass": "DMW",
+      "grade": 8,
+      "dmwOnly": true
+    },
+    "item_item_mugger": {
+      "itemId": "item_item_mugger",
+      "name": "Item Mugger",
+      "fusionClass": "DMW",
+      "grade": 8,
+      "dmwOnly": true
+    },
+    "item_megaflare": {
+      "itemId": "item_megaflare",
+      "name": "Megaflare",
       "fusionClass": "DMW",
       "grade": 8,
       "dmwOnly": true
@@ -2478,9 +2474,23 @@
       "grade": 8,
       "dmwOnly": true
     },
-    "item_item_mugger": {
-      "itemId": "item_item_mugger",
-      "name": "Item Mugger",
+    "item_murderous_thrust": {
+      "itemId": "item_murderous_thrust",
+      "name": "Murderous Thrust",
+      "fusionClass": "DMW",
+      "grade": 8,
+      "dmwOnly": true
+    },
+    "item_rebirth_flame": {
+      "itemId": "item_rebirth_flame",
+      "name": "Rebirth Flame",
+      "fusionClass": "DMW",
+      "grade": 8,
+      "dmwOnly": true
+    },
+    "item_zantetsuken": {
+      "itemId": "item_zantetsuken",
+      "name": "Zantetsuken",
       "fusionClass": "DMW",
       "grade": 8,
       "dmwOnly": true
@@ -3242,15 +3252,6 @@
       "note": "High-grade Ultimate Magic (Flare / Energy / Tri-Thundaga) + DMW Materia = Ultima."
     },
     {
-      "id": "ov_dualcast",
-      "matchNames": [
-        "Ultima",
-        "Libra"
-      ],
-      "resultId": "item_dualcast",
-      "note": "Dualcast can be bought directly from Online Shop Shade (M9-5-4, 30,000 Gil) or fused from high-grade Magic + LCK/Dash chains."
-    },
-    {
       "id": "ov_mug",
       "matchNames": [
         "Steal",
@@ -3258,6 +3259,313 @@
       ],
       "resultId": "item_mug",
       "note": "Steal + Mastered Assault Twister / Vital Slash = Mug."
+    }
+  ],
+  "orderedOverrides": [
+    {
+      "id": "ord_libra_slot1_dmw",
+      "slot1Class": "Libra",
+      "slot2Class": "DMW",
+      "resultId": "item_libra",
+      "note": "Libra in Slot 1 + DMW Materia preserves Libra (safe for upgrading stats without changing type)."
+    },
+    {
+      "id": "ord_dmw_slot1_libra",
+      "slot1Class": "DMW",
+      "slot2Class": "Libra",
+      "keepSlot1": true,
+      "note": "DMW Materia in Slot 1 + Libra in Slot 2 preserves the Slot 1 DMW Materia!"
+    },
+    {
+      "id": "ord_dash_statup",
+      "slot1Class": "Quick Atk",
+      "slot2Classes": [
+        "HP Up",
+        "MP Up",
+        "AP Up",
+        "ATK Up",
+        "VIT Up",
+        "MAG Up",
+        "SPR Up",
+        "LCK Up"
+      ],
+      "bumpSlot2Grade": 1,
+      "note": "Dash / Quick Atk + Stat Up bumps Stat Up by +1 tier (e.g., HP Up -> HP Up+)."
+    },
+    {
+      "id": "ord_dmw_statup",
+      "slot1Class": "DMW",
+      "slot2Classes": [
+        "HP Up",
+        "MP Up",
+        "AP Up",
+        "ATK Up",
+        "VIT Up",
+        "MAG Up",
+        "SPR Up",
+        "LCK Up"
+      ],
+      "forceSlot2Grade": 8,
+      "note": "DMW Materia (e.g., Octaslash) + any Stat Up jumps straight to Stat Up++ (Grade 8)!"
+    },
+    {
+      "id": "ord_graviga_libra",
+      "slot1Name": "Libra",
+      "slot2Name": "Graviga",
+      "resultId": "item_darkness",
+      "note": "Order-sensitive shortcut: Libra (Slot 1) + Graviga (Slot 2) produces Darkness!"
+    },
+    {
+      "id": "ord_punch_electrocute",
+      "slot1Name": "Hammer Punch",
+      "slot2Name": "Electrocute",
+      "requireMastered": true,
+      "resultId": "item_costly_punch",
+      "note": "Reunion shortcut: Mastered Hammer Punch + Mastered Electrocute (+ Fat Chocobo Feathers) = Costly Punch!"
+    },
+    {
+      "id": "ord_sp_master",
+      "slot1Class": "DMW",
+      "slot2Class": "SP Turbo",
+      "resultId": "item_sp_master",
+      "note": "Any DMW Materia (e.g., Octaslash) + SP Turbo / SP Turbo Magic = SP Master!"
+    }
+  ],
+  "goalBlueprints": [
+    {
+      "id": "goal_costly_punch",
+      "targetId": "item_costly_punch",
+      "name": "Costly Punch",
+      "defaultStat": "HP%",
+      "defaultTargetVal": 999,
+      "minChapter": 4,
+      "steps": [
+        {
+          "title": "Step 1: Obtain a Base Punch Materia",
+          "detail": "Grab Goblin Punch from Gongaga Waterfall / M4-5-4 chest, or buy/craft Iron Fist / Hammer Punch.",
+          "matA": "item_goblin_punch",
+          "matB": "item_octaslash",
+          "missionId": "M4-5-4"
+        },
+        {
+          "title": "Step 2: Build a +980% HP (or +98 MAG) Libra Carrier",
+          "detail": "Fuse Libra + Libra with Dark Matter (M6-6-3 Lesser Worms) to +98 MAG, OR with Fat Chocobo Feathers (M6-6-6 Humbaba / M9-2-6 Jabberwock) to +980% HP. Stop at 98/980%!",
+          "matA": "item_libra",
+          "matB": "item_libra",
+          "missionId": "M6-6-3"
+        },
+        {
+          "title": "Step 3: Craft Costly Punch + Transfer Stat",
+          "detail": "Fuse Goblin Punch + any DMW Materia (Octaslash from QMC+) to make Costly Punch. Then fuse Costly Punch + your +980% HP Libra + 2x Fat Chocobo Feathers (or 1x conversion item for VIT/SPR/ATK +100)!",
+          "matA": "item_costly_punch",
+          "matB": "item_libra",
+          "missionId": "M6-6-6"
+        }
+      ],
+      "reunionShortcut": "No QMC+ yet? Mastered Hammer Punch + Mastered Electrocute + 86x Fat Chocobo Feathers directly produces Costly Punch HP+999%."
+    },
+    {
+      "id": "goal_aerial_drain",
+      "targetId": "item_aerial_drain",
+      "name": "Aerial Drain",
+      "defaultStat": "VIT",
+      "defaultTargetVal": 100,
+      "minChapter": 4,
+      "steps": [
+        {
+          "title": "Step 1: Fuse High Jump",
+          "detail": "Fuse Jump + Darkness (or Mastered Jump + Assault Twister) to craft High Jump.",
+          "matA": "item_jump",
+          "matB": "item_darkness",
+          "missionId": "M7-2-1"
+        },
+        {
+          "title": "Step 2: Upgrade High Jump -> Aerial Drain",
+          "detail": "Fuse High Jump + Drain (or Osmose / Assault Twister) to produce Aerial Drain (full heal + invincibility frames during Ultima!).",
+          "matA": "item_high_jump",
+          "matB": "item_drain",
+          "missionId": "M6-6-3"
+        },
+        {
+          "title": "Step 3: Infuse Target Stat via +98 Libra Swap",
+          "detail": "Build a Libra to +98 MAG using Dark Matter (M6-6-3), then fuse Aerial Drain + Libra (+98 MAG) + 2x Adamantite (or 2x Mythril/Hero Drink) to swap and hit +100!",
+          "matA": "item_aerial_drain",
+          "matB": "item_libra",
+          "missionId": "M9-6-5"
+        }
+      ],
+      "reunionShortcut": "Aerial Drain's air-time dodges Minerva's Ultima while healing to 99,999 HP—core Reunion Hard Mode staple."
+    },
+    {
+      "id": "goal_high_jump",
+      "targetId": "item_high_jump",
+      "name": "High Jump",
+      "defaultStat": "ATK",
+      "defaultTargetVal": 100,
+      "minChapter": 4,
+      "steps": [
+        {
+          "title": "Step 1: Craft Darkness (Optional Bridge)",
+          "detail": "Buy/obtain Graviga + Libra (Slot 1 Libra + Slot 2 Graviga = Darkness) or loot Darkness from missions.",
+          "matA": "item_libra",
+          "matB": "item_graviga",
+          "missionId": "M7-2-1"
+        },
+        {
+          "title": "Step 2: Fuse Jump + Darkness -> High Jump",
+          "detail": "Fuse Jump + Darkness to create High Jump—hits 99,999 from Buster Sword Stance with safe i-frames.",
+          "matA": "item_jump",
+          "matB": "item_darkness",
+          "missionId": "M1-1-3"
+        },
+        {
+          "title": "Step 3: Push Stat to +100 via +98 Libra",
+          "detail": "Fuse High Jump + your +98 Dark Matter Libra + 2x Hero Drink (M9-6-3 Master Blade) to swap straight to High Jump ATK+100.",
+          "matA": "item_high_jump",
+          "matB": "item_libra",
+          "missionId": "M9-6-3"
+        }
+      ],
+      "reunionShortcut": "At 23%+ Buster Sword Proficiency, Battle Stance -> High Jump breaks the damage limit even without Brutal/Genji Glove!"
+    },
+    {
+      "id": "goal_quake",
+      "targetId": "item_quake",
+      "name": "Quake",
+      "defaultStat": "MAG",
+      "defaultTargetVal": 100,
+      "minChapter": 5,
+      "steps": [
+        {
+          "title": "Step 1: Craft Graviga",
+          "detail": "Fuse Gravity + Dash (or Mastered Gravity + Libra) to obtain Graviga.",
+          "matA": "item_gravity",
+          "matB": "item_dash",
+          "missionId": "M6-6-3"
+        },
+        {
+          "title": "Step 2: Fuse Graviga + Darkness -> Quake",
+          "detail": "Fuse Graviga + Darkness (or Graviga + Octaslash) to produce Quake (instant full-room AoE clear for farming!).",
+          "matA": "item_graviga",
+          "matB": "item_darkness",
+          "missionId": "M8-6-4"
+        },
+        {
+          "title": "Step 3: Stack MAG +100 with Dark Matter",
+          "detail": "Fuse Quake + Libra + 99x Dark Matter (farmed from Lesser Worms in M6-6-3) to reach Quake MAG+100.",
+          "matA": "item_quake",
+          "matB": "item_libra",
+          "missionId": "M6-6-3"
+        }
+      ],
+      "reunionShortcut": "Pair Dualcast (Online Shop Shade, M9-5-4) + Quake MAG+100 to wipe 99% of random encounters in one cast."
+    },
+    {
+      "id": "goal_sp_master",
+      "targetId": "item_sp_master",
+      "name": "SP Master",
+      "defaultStat": "SPR",
+      "defaultTargetVal": 100,
+      "minChapter": 7,
+      "steps": [
+        {
+          "title": "Step 1: Obtain SP Turbo Magic or SP Turbo",
+          "detail": "Loot SP Turbo Magic from mission chests/rewards (M7-x / M9-x) or buy SP Turbo variants from late shops.",
+          "matA": "item_sp_turbo_magic",
+          "matB": "item_octaslash",
+          "missionId": "M9-5-3"
+        },
+        {
+          "title": "Step 2: Fuse DMW Materia + SP Turbo Magic -> SP Master",
+          "detail": "Fuse Octaslash (Slot 1) + SP Turbo Magic (Slot 2) to craft SP Master (combines SP Turbo + SP Barrier in one slot!).",
+          "matA": "item_octaslash",
+          "matB": "item_sp_turbo_magic",
+          "missionId": "M9-5-3"
+        },
+        {
+          "title": "Step 3: Infuse SPR/VIT +100 & Farm SP Pool",
+          "detail": "Transfer a +98 Libra using 2x Mythril (SPR+100) or Adamantite (VIT+100), then farm 5M+ SP in M9-5-3 before Minerva.",
+          "matA": "item_sp_master",
+          "matB": "item_libra",
+          "missionId": "M9-5-3"
+        }
+      ],
+      "reunionShortcut": "Mastered SP Master reduces incoming damage by up to 80% at the cost of SP—turns Minerva Hard Mode into a comfortable clear."
+    },
+    {
+      "id": "goal_curaga",
+      "targetId": "item_curaga",
+      "name": "Curaga",
+      "defaultStat": "SPR",
+      "defaultTargetVal": 100,
+      "minChapter": 3,
+      "steps": [
+        {
+          "title": "Step 1: Upgrade Cure -> Cura -> Curaga",
+          "detail": "Fuse Cure (Mastered) + Cure = Cura, then Cura (Mastered) + Cura (Mastered) or Regen (Mastered) + Libra = Curaga.",
+          "matA": "item_cure",
+          "matB": "item_cure",
+          "missionId": "M7-2-1"
+        },
+        {
+          "title": "Step 2: Infuse Early HP% or Late SPR +100",
+          "detail": "Early game: fuse Curaga + HP Up + Potions/Fat Chocobo Feathers. Endgame: swap a +98 Dark Matter Libra with 2x Mythril (M7-3-5 G Paladin / M6-6-3 Mover EX) for SPR+100.",
+          "matA": "item_curaga",
+          "matB": "item_libra",
+          "missionId": "M7-3-5"
+        }
+      ],
+      "reunionShortcut": "Even with 0 MAG, Curaga heals huge amounts—and with Dualcast it full-heals 99,999 HP instantly."
+    },
+    {
+      "id": "goal_hell_blizzaga",
+      "targetId": "item_hell_blizzaga",
+      "name": "Hell Blizzaga",
+      "defaultStat": "MAG",
+      "defaultTargetVal": 100,
+      "minChapter": 4,
+      "steps": [
+        {
+          "title": "Step 1: Obtain Blizzaga + Status Strike (or Dark Blizzara)",
+          "detail": "Fuse Blizzard chains to Blizzaga, or pair Dark Blizzard + Octaslash.",
+          "matA": "item_blizzaga",
+          "matB": "item_status_strike",
+          "missionId": "M8-3-2"
+        },
+        {
+          "title": "Step 2: Pair with Status Ward for Total Immunity!",
+          "detail": "Equipping Hell Blizzaga alongside Status Ward (free from M8-3-2) grants immunity to Poison, Silence, Stop, AND Instant Death!",
+          "matA": "item_hell_blizzaga",
+          "matB": "item_libra",
+          "missionId": "M8-3-2"
+        }
+      ],
+      "reunionShortcut": "Hell Blizzaga + Status Ward is the cheapest early-to-midgame Death & Stop immunity combo before Super Ribbon / Genji Shield."
+    },
+    {
+      "id": "goal_mug",
+      "targetId": "item_mug",
+      "name": "Mug",
+      "defaultStat": "LCK",
+      "defaultTargetVal": 100,
+      "minChapter": 3,
+      "steps": [
+        {
+          "title": "Step 1: Craft Mug",
+          "detail": "Fuse Steal + Assault Twister (or grab Mug directly from M1-1-6 / missions).",
+          "matA": "item_steal",
+          "matB": "item_assault_twister",
+          "missionId": "M1-1-6"
+        },
+        {
+          "title": "Step 2: Swap +98 Dark Matter Libra -> LCK +100",
+          "detail": "Instead of farming 99x Gysahl Greens, build a +98 MAG Libra with Dark Matter (M6-6-3), then fuse Mug + Libra (+98) + 2x Gysahl Greens!",
+          "matA": "item_mug",
+          "matB": "item_libra",
+          "missionId": "M6-6-3"
+        }
+      ],
+      "reunionShortcut": "Mug + Brigand's Gloves + Mog's Amulet guarantees a Rare Steal on every single hit—essential for Minerva's 99x Phoenix Downs."
     }
   ],
   "keyRecipes": [

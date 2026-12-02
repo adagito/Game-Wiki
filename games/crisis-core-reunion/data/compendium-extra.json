@@ -241,14 +241,14 @@
       "keyObjectives": [
         "Complete Seven Wonders #7 in Nibelheim Outskirts for Wall Materia.",
         "Open the hidden chest in Gongaga Outskirts for Research Dept. QMC+ Shop (MISSABLE).",
-        "Complete the Gongaga Waterfall 7-Chest mini-game (MISSABLE trophy)."
+        "After the Genesis cutscene in Gongaga Hills, win 7 random battles then head toward the exit to trigger the Gongaga Waterfall 10-Chest mini-game (MISSABLE trophy)."
       ],
       "storyPickups": [
         "Research Dept. QMC+ (MISSABLE SHOP)",
-        "7 Gongaga Waterfall Chests",
+        "10 Gongaga Waterfall Chests",
         "Wall Materia (Wonder #7)"
       ],
-      "missableAlert": "MISSABLE: Research Dept. QMC+ shop chest & Waterfall Chaser 7-chest trophy.",
+      "missableAlert": "MISSABLE: Research Dept. QMC+ shop chest & Waterfall Chaser 10-chest trophy (7 battles to trigger).",
       "bosses": [
         {
           "enemyId": "enemy_hollander",
@@ -1230,14 +1230,249 @@
     },
     {
       "id": "mg_gongaga_depths",
-      "title": "Gongaga Waterfall 7 Chests & Ch. 10 LOVELESS Puzzle",
+      "title": "Gongaga Waterfall 10 Chests & Ch. 10 LOVELESS Puzzle",
       "chapter": "Ch. 9–10",
       "missable": true,
       "trophy": "Waterfall Chaser / Cage Opener",
-      "summary": "Collect all 7 waterfall chests in Ch. 9 Gongaga, then gather all 7 Goddess Materia in Ch. 10 Banora Underground.",
+      "summary": "Win 7 random battles in Ch. 9 Gongaga Hills to trigger the waterfall mini-game and collect all 10 chests, then gather all 7 Goddess Materia in Ch. 10.",
       "steps": [
-        "Gongaga Waterfall (Ch. 9): Hug the left/right edges of the river basin while chests fall; dodge Sahagin spawns and open all 7 chests.",
+        "Gongaga Waterfall (Ch. 9): After the Genesis cutscene in Gongaga Hills, stay and complete 7 random battles, then walk toward the zone exit to trigger the waterfall mini-game (repeatable via 4 more battles if you miss).",
+        "Collect All 10 Chests: Stand slightly back to weave between Sahagin/monster drops and open all 10 falling chests without touching enemies for Waterfall Chaser + Goblin Punch!",
         "Depths of Judgment (Ch. 10): Inspect the 5 LOVELESS stone tablets to reveal portals, collect all 7 Goddess Materia (Light, Heaven, Ground, Star, Life, Being, Sabbath), and insert them into the altar to open the sealed cages & Behemoth King."
+      ]
+    }
+  ],
+  "subChecklists": [
+    {
+      "id": "sub_wutai_spies",
+      "title": "6 Wutai Spies (Strict Sequential Order)",
+      "chapter": "Ch. 4–7 (Before PoNR)",
+      "trophy": "Wutai's Nemesis",
+      "badge": "6 Spies · Unlocks M4-3-1..M4-3-6",
+      "guardrail": "Speak to the SOLDIER 2nd Class in Loveless Avenue FIRST to begin. Each spy MUST be spoken to 3 times in exact order (1 → 6) before leaving Midgar at the end of Ch. 7.",
+      "items": [
+        {
+          "id": "spy_1",
+          "label": "Spy #1 — Man walking along Loveless Avenue (near the theater)",
+          "detail": "Talk 3 times to expose → Unlocks M4-3-1."
+        },
+        {
+          "id": "spy_2",
+          "label": "Spy #2 — Shinra Trooper strolling in Sector 5 Slums Market",
+          "detail": "Talk 3 times to expose → Unlocks M4-3-2."
+        },
+        {
+          "id": "spy_3",
+          "label": "Spy #3 — Male employee exiting the elevator on Shinra Bldg Entrance Hall",
+          "detail": "Talk 3 times to expose → Unlocks M4-3-3."
+        },
+        {
+          "id": "spy_4",
+          "label": "Spy #4 — Woman talking to a man at Sector 8 Fountain (upper stairs)",
+          "detail": "Talk 3 times to expose → Unlocks M4-3-4."
+        },
+        {
+          "id": "spy_5",
+          "label": "Spy #5 — Man inspecting the rocket in Shinra Bldg Exhibit Room",
+          "detail": "Talk 3 times to expose → Unlocks M4-3-5."
+        },
+        {
+          "id": "spy_6",
+          "label": "Spy #6 — Boy wearing a hat in Sector 6 Park (near slide)",
+          "detail": "Talk 3 times to expose → Unlocks M4-3-6, Walnut Wood (Flower Wagon), & Wutai's Nemesis trophy!"
+        }
+      ]
+    },
+    {
+      "id": "sub_flower_wagons",
+      "title": "Aerith's 3 Flower Wagons (All 12 Parts)",
+      "chapter": "Ch. 7 (Before PoNR)",
+      "trophy": "Midgar Full of Flowers",
+      "badge": "3 Wagons · 12 Parts",
+      "guardrail": "Build Wagon #1 normally, then when prompted at the Ch. 7 Point of No Return choose 'Wait, I need a little more time!' and return to Aerith's Church to build Wagons #2 & #3.",
+      "items": [
+        {
+          "id": "fw_1_tools",
+          "label": "[Wagon 1 — Regular] Used Tools",
+          "detail": "Pick up from the glowing spot in Sector 5 Slums Market."
+        },
+        {
+          "id": "fw_1_wood",
+          "label": "[Wagon 1 — Regular] Old Lumber",
+          "detail": "Pick up from the glowing spot in Sector 5 Church outskirts."
+        },
+        {
+          "id": "fw_1_tires",
+          "label": "[Wagon 1 — Regular] Worn Tires",
+          "detail": "Speak to the man near the vehicle in Loveless Avenue."
+        },
+        {
+          "id": "fw_1_manual",
+          "label": "[Wagon 1 — Regular] How to Build a Wagon",
+          "detail": "Pick up Zack's helmet/blueprint right outside Sector 5 Church."
+        },
+        {
+          "id": "fw_2_specs",
+          "label": "[Wagon 2 — Cool/Shinra] Shinra Lunch Cart Specs",
+          "detail": "Win Squats Tier 1 (Shinra Trooper, 20+ squats) in Training Room."
+        },
+        {
+          "id": "fw_2_ceramic",
+          "label": "[Wagon 2 — Cool/Shinra] Shinra Ceramic",
+          "detail": "Win Squats Tier 2 (SOLDIER 3rd Class, 30+ squats)."
+        },
+        {
+          "id": "fw_2_treads",
+          "label": "[Wagon 2 — Cool/Shinra] Shinra Treads",
+          "detail": "Win Squats Tier 3 (SOLDIER 2nd Class, 45+ squats)."
+        },
+        {
+          "id": "fw_2_solder",
+          "label": "[Wagon 2 — Cool/Shinra] Shinra Solder",
+          "detail": "Win Squats Tier 4 (SOLDIER 1st Class Captain, 60+ squats)."
+        },
+        {
+          "id": "fw_3_tools",
+          "label": "[Wagon 3 — Cute] Mythril Tools",
+          "detail": "Clear Mission M2-1-6 (NPC in Shinra Exhibit Room)."
+        },
+        {
+          "id": "fw_3_wood",
+          "label": "[Wagon 3 — Cute] Walnut Wood",
+          "detail": "Reward from catching all 6 Wutai Spies (Spy #6)."
+        },
+        {
+          "id": "fw_3_tires",
+          "label": "[Wagon 3 — Cute] Premium Tires",
+          "detail": "Clear Mission M7-1-6 (NPC in Briefing Room)."
+        },
+        {
+          "id": "fw_3_manual",
+          "label": "[Wagon 3 — Cute] Craftsmanship Monthly",
+          "detail": "Clear Mission M1-2-6 (Shinra Captain in Loveless Ave)."
+        }
+      ]
+    },
+    {
+      "id": "sub_seven_wonders",
+      "title": "Nibelheim Seven Wonders (#1–#7) & Burning House Route",
+      "chapter": "Ch. 8–9",
+      "trophy": "Seven Wonders Expert",
+      "badge": "Includes MISSABLE Phoenix DMW",
+      "guardrail": "Talk to the boy near Nibelheim Inn before AND after every Wonder. Do NOT enter the final Shinra Manor basement door until Wonders #1–#5 are done and the boy mentions Wonder #6!",
+      "items": [
+        {
+          "id": "sw_1",
+          "label": "Wonder #1: Crimson Water Tower → PHOENIX DMW (MISSABLE!)",
+          "detail": "Climb the Nibelheim Water Tower and inspect the glowing red Materia at the top, then report to the boy."
+        },
+        {
+          "id": "sw_2",
+          "label": "Wonder #2: Laughing Portrait in the Inn",
+          "detail": "Check the painting on 2F of Nibelheim Inn, descend stairs, re-check until it changes, follow the Innkeeper upstairs for 2,000 Gil."
+        },
+        {
+          "id": "sw_3",
+          "label": "Wonder #3: Bombs on Mt. Nibel Trail",
+          "detail": "Head up Mt. Nibel trail and defeat the 3 Remodeling Bombs before they self-destruct to get a Safety Bit."
+        },
+        {
+          "id": "sw_4",
+          "label": "Wonder #4: Shinra Manor Safe (Use Safe Calculator above!)",
+          "detail": "Peek through the 4 keyholes (2F East Books, 2F West Faces, 1F East Apples/Cans, 1F West Chairs) and unlock the safe for Vital Slash."
+        },
+        {
+          "id": "sw_5",
+          "label": "Wonder #5: Secret Basement Coffin (Vincent Valentine)",
+          "detail": "In Shinra Manor underground caves, open the middle coffin in the side room to see the sleeping figure, then report back to the boy BEFORE the Sephiroth scene!"
+        },
+        {
+          "id": "sw_6",
+          "label": "Wonder #6: Burning House Rescue (1-Minute Blind Maze)",
+          "detail": "IN: ↑ → ↑ → ↑ ← ↑ ← ↓ → ↓  |  OUT: ↑ ← ↑ → ↓ → ↓ ← ↓ ← ↓ (move each direction until you hit a wall)."
+        },
+        {
+          "id": "sw_7",
+          "label": "Wonder #7: Nibelheim Outskirts Fence (Ch. 9 Start)",
+          "detail": "Right after escaping the Manor in Ch. 9, examine the shining Materia by the wooden fence before leaving the outskirts for Wall + trophy!"
+        }
+      ]
+    },
+    {
+      "id": "sub_hojo_quizzes",
+      "title": "Hojo's 67F Detention Cells, Pod Quiz & Fan Club Answers",
+      "chapter": "Ch. 3–7",
+      "trophy": "Cell Raider / Fan Club Savior",
+      "badge": "Exact Quiz Answers",
+      "guardrail": "In Ch. 4 Hojo's Fusion Chamber, do NOT talk to Hojo a second time before finishing the 3 machines (67F Cells, Pod Quiz, Mako Gauge).",
+      "items": [
+        {
+          "id": "hq_cells",
+          "label": "Hojo's 67F Detention Cells — Steal 6 Keys in 3 Minutes (Cell Raider)",
+          "detail": "Equip Steal Materia, save first, trigger the right machine, ride elevator to 67F, steal all 6 keys from monsters, and unlock all 6 cells before time expires."
+        },
+        {
+          "id": "hq_pod",
+          "label": "Hojo's Center Pod Quiz Answers (Ch. 4)",
+          "detail": "1) 'A SOLDIER operative like Sephiroth'  ·  2) 'State-of-the-art science and technology'  ·  3) 'A person unafraid to challenge Shinra'."
+        },
+        {
+          "id": "hq_seph_quiz",
+          "label": "Sephiroth Fan Club 'Silver Elite' Quiz (Sector 6 Park)",
+          "detail": "1) 'Masamune'  ·  2) 'Super Nova'  ·  3) 'Left Hand'."
+        },
+        {
+          "id": "hq_reporter",
+          "label": "Sector 8 Reporter Guardrail (Ch. 5)",
+          "detail": "NEVER report the Reporter to Shinra! Let him go to keep his mail chain alive for Mail Completionist."
+        },
+        {
+          "id": "hq_red_leather",
+          "label": "Genesis & Angeal Fan Clubs Savior (Ch. 3–7)",
+          "detail": "Choose 'Someone wealthy...' for Red Leather (Sector 8 Fountain), encourage Study Group to merge, and talk to Cissnei after Junon Defense (Ch. 6) + Receptionist (Ch. 7) for Zack Fan Club!"
+        }
+      ]
+    },
+    {
+      "id": "sub_aerith_affection",
+      "title": "Aerith Affection Point Tracker (Need 60+ Points)",
+      "chapter": "Ch. 4 Sector 5 Market",
+      "trophy": "Good Match For Aerith",
+      "badge": "Points Calculator",
+      "isPoints": true,
+      "targetPoints": 60,
+      "guardrail": "Hit 60+ total affection points in Ch. 4 Sector 5 Market so Bruno tells you and Aerith 'You make a good couple!' and unlocks the trophy.",
+      "items": [
+        {
+          "id": "aff_perfume",
+          "label": "Perfect Perfume Blending (exact drop count) — Master Blender",
+          "points": 20,
+          "detail": "Listen for the exact drop count and stop cleanly (+20 pts, repeatable until perfect!)."
+        },
+        {
+          "id": "aff_number",
+          "label": "Number Guessing Game on 1st try — Bingo!",
+          "points": 15,
+          "detail": "Ask all 3 kids for hints (odd/even, >5, narrow to 2) then pick the exact digit."
+        },
+        {
+          "id": "aff_materia",
+          "label": "Materia Pick-Up under 14 seconds — Godlike",
+          "points": 15,
+          "detail": "Run a tight clockwise loop starting top-left to finish in ~11–13s."
+        },
+        {
+          "id": "aff_thief",
+          "label": "Catch Wallet Thief quickly & choose 'I'll buy the medicine'",
+          "points": 15,
+          "detail": "Chase immediately to Station Street, beat monsters fast, and offer to buy the medicine."
+        },
+        {
+          "id": "aff_shops",
+          "label": "Browse all 3 Market Shops + Wait 10x for Blue-Dress Girl + Trade 5 Potions",
+          "points": 10,
+          "detail": "Talk to Fifth Arm, Item World, Shopping Paradise owners, wait patiently, and buy Aerith's ribbon/gift."
+        }
       ]
     }
   ],

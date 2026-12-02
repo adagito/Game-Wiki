@@ -1,5 +1,5 @@
 {
-  "version": "4.3.0",
-  "buildDate": "2026-11-29T18:30:00-05:00",
-  "notes": "v4.3.0: Coastal Cerulean & Cream theme redesign with improved contrast, live Command Center slider feedback, and refreshed vector/PWA icons."
+  "version": "4.4.0",
+  "buildDate": "2026-12-01T16:15:00-08:00",
+  "notes": "v4.4.0: Genesis DMW & Gongaga 10-Chest fixes, 52 mission route notes, order-sensitive Fusion Engine + SP cost + Goal Builder, Per-Memory DMW & AFK recommender, Chapter Pre-Flight Check, Interactive Side-Quest Checklists, Mission Unlock Tree, Shinra Mako Dark Mode, Spoiler Shield, Fuzzy/Prefix Search, and PC-to-Phone Sync Codes + Shareable Build URLs."
 }

@@ -12,34 +12,107 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+const DARK_MAKO_THEME = {
+  '--bg-primary': '#091118',
+  '--bg-secondary': '#0F1A24',
+  '--bg-surface': '#132230',
+  '--bg-elevated': '#1A2D3E',
+  '--bg-hover': '#20374B',
+  '--border-subtle': 'rgba(56, 189, 248, 0.14)',
+  '--border-default': 'rgba(56, 189, 248, 0.26)',
+  '--border-strong': 'rgba(0, 229, 163, 0.45)',
+  '--accent': '#00E5A3',
+  '--accent-rgb': '0, 229, 163',
+  '--accent-teal': '#38BDF8',
+  '--accent-secondary': '#38BDF8',
+  '--accent-secondary-rgb': '56, 189, 248',
+  '--accent-peach': '#274056',
+  '--accent-coral': '#FB7185',
+  '--accent-warn': '#FBBF24',
+  '--accent-warn-rgb': '251, 191, 36',
+  '--accent-danger': '#F87171',
+  '--accent-danger-rgb': '248, 113, 113',
+  '--accent-purple': '#C084FC',
+  '--text-primary': '#E6F4F8',
+  '--text-secondary': '#B4D0DC',
+  '--text-muted': '#7FA2B3'
+};
+
+const LIGHT_DEFAULT_THEME = {
+  '--bg-primary': '#FDFCDC',
+  '--bg-secondary': '#F7F4D0',
+  '--bg-surface': '#FFFEF7',
+  '--bg-elevated': '#FEEAD3',
+  '--bg-hover': '#FED9B7',
+  '--border-subtle': 'rgba(0, 129, 167, 0.14)',
+  '--border-default': 'rgba(0, 129, 167, 0.25)',
+  '--border-strong': 'rgba(0, 129, 167, 0.44)',
+  '--accent': '#0081A7',
+  '--accent-rgb': '0, 129, 167',
+  '--accent-teal': '#00AFB9',
+  '--accent-secondary': '#007E87',
+  '--accent-secondary-rgb': '0, 175, 185',
+  '--accent-peach': '#FED9B7',
+  '--accent-coral': '#F07167',
+  '--accent-warn': '#A85410',
+  '--accent-warn-rgb': '224, 154, 95',
+  '--accent-danger': '#C63F35',
+  '--accent-danger-rgb': '240, 113, 103',
+  '--accent-purple': '#F07167',
+  '--text-primary': '#0E2A38',
+  '--text-secondary': '#2B4E5F',
+  '--text-muted': '#537383'
+};
+
+let _lastLightTheme = {};
+
+export function getColorMode() {
+  try {
+    const saved = window.localStorage.getItem('wiki:global:colorMode');
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'light';
+}
+
+export function setColorMode(mode) {
+  const next = mode === 'dark' ? 'dark' : 'light';
+  try {
+    window.localStorage.setItem('wiki:global:colorMode', next);
+  } catch {
+    // ignore storage errors
+  }
+  applyTheme(_lastLightTheme);
+  window.dispatchEvent(new CustomEvent('wiki:theme-changed', { detail: { mode: next } }));
+  return next;
+}
+
+export function getSpoilerFree() {
+  try {
+    return window.localStorage.getItem('wiki:global:spoilerFree') === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setSpoilerFree(enabled) {
+  const next = Boolean(enabled);
+  try {
+    window.localStorage.setItem('wiki:global:spoilerFree', next ? 'true' : 'false');
+  } catch {
+    // ignore storage errors
+  }
+  window.dispatchEvent(new CustomEvent('wiki:spoiler-changed', { detail: { enabled: next } }));
+  return next;
+}
+
 export function applyTheme(themeObj = {}) {
   const root = document.documentElement;
-  const defaults = {
-    '--bg-primary': '#FDFCDC',
-    '--bg-secondary': '#F7F4D0',
-    '--bg-surface': '#FFFEF7',
-    '--bg-elevated': '#FEEAD3',
-    '--bg-hover': '#FED9B7',
-    '--border-subtle': 'rgba(0, 129, 167, 0.14)',
-    '--border-default': 'rgba(0, 129, 167, 0.25)',
-    '--border-strong': 'rgba(0, 129, 167, 0.44)',
-    '--accent': '#0081A7',
-    '--accent-rgb': '0, 129, 167',
-    '--accent-teal': '#00AFB9',
-    '--accent-secondary': '#007E87',
-    '--accent-secondary-rgb': '0, 175, 185',
-    '--accent-peach': '#FED9B7',
-    '--accent-coral': '#F07167',
-    '--accent-warn': '#A85410',
-    '--accent-warn-rgb': '224, 154, 95',
-    '--accent-danger': '#C63F35',
-    '--accent-danger-rgb': '240, 113, 103',
-    '--accent-purple': '#F07167',
-    '--text-primary': '#0E2A38',
-    '--text-secondary': '#2B4E5F',
-    '--text-muted': '#537383'
-  };
-  const merged = { ...defaults, ...themeObj };
+  _lastLightTheme = themeObj || {};
+  const mode = getColorMode();
+  root.dataset.theme = mode;
+  const merged = mode === 'dark' ? DARK_MAKO_THEME : { ...LIGHT_DEFAULT_THEME, ..._lastLightTheme };
   for (const [k, v] of Object.entries(merged)) {
     root.style.setProperty(k, v);
   }
@@ -76,7 +149,16 @@ const ICONS = {
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
   package: '<path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/>',
   smartphone: '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
-  puzzle: '<path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>'
+  puzzle: '<path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  'eye-off': '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  'git-branch': '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+  swap: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
 };
 
 export function icon(name, size = 16) {

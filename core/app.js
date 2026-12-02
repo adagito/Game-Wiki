@@ -1,7 +1,16 @@
 import { Router } from './router.js';
 import { OmniSearch } from './search.js';
 import { makeGameStorage } from './storage.js';
-import { applyTheme, escapeHtml, icon, showToast } from './ui.js';
+import {
+  applyTheme,
+  escapeHtml,
+  getColorMode,
+  getSpoilerFree,
+  icon,
+  setColorMode,
+  setSpoilerFree,
+  showToast
+} from './ui.js';
 import { renderHub } from './hub.js';
 
 const appEl = document.getElementById('app');
@@ -65,6 +74,11 @@ async function handleSyncUpdates() {
   }
 }
 
+function getActiveChapter() {
+  if (!state.activeGameInstance || typeof state.activeGameInstance.getSidebarStatus !== 'function') return 10;
+  return Number(state.activeGameInstance.getSidebarStatus()?.chapter || 10);
+}
+
 function openSearchModal() {
   const existing = document.getElementById('omni-search-modal');
   if (existing) {
@@ -85,12 +99,22 @@ function openSearchModal() {
     <div class="search-modal" role="dialog" aria-modal="true" aria-label="Command Palette">
       <div class="modal-head">
         <span class="muted" style="display:inline-flex;">${icon('search', 16)}</span>
-        <input id="omni-input" class="input" style="flex:1;border:none;background:transparent;box-shadow:none;padding:4px 6px;" type="search" placeholder="Search ${escapeHtml(omniSearch.scopeLabel)}: items, enemies, M6-6-3, Minerva, guides..." autofocus />
+        <input id="omni-input" class="input" style="flex:1;border:none;background:transparent;box-shadow:none;padding:4px 6px;" type="search" placeholder="Search ${escapeHtml(omniSearch.scopeLabel)}: 663, Minerva, m:, e:, i:, s:, t:, g:..." autofocus />
         <button class="btn btn-ghost btn-sm" id="omni-close">Esc</button>
+      </div>
+      <div class="search-prefix-bar">
+        <span>Filters:</span>
+        <button type="button" class="search-prefix-chip" data-prefix="m: ">m: Missions</button>
+        <button type="button" class="search-prefix-chip" data-prefix="e: ">e: Enemies</button>
+        <button type="button" class="search-prefix-chip" data-prefix="i: ">i: Items</button>
+        <button type="button" class="search-prefix-chip" data-prefix="s: ">s: Shops</button>
+        <button type="button" class="search-prefix-chip" data-prefix="t: ">t: Trophies</button>
+        <button type="button" class="search-prefix-chip" data-prefix="g: ">g: Guides</button>
+        <button type="button" class="search-prefix-chip" data-prefix="d: ">d: DMW</button>
       </div>
       <div id="omni-results" class="search-results"></div>
       <div class="search-footer">
-        <span>↑↓ Navigate · Enter Open · Esc Close</span>
+        <span>↑↓ Navigate · Enter Open · Typo-tolerant &amp; shorthand (e.g. 663)</span>
         <span class="mono">${omniSearch.entities.length.toLocaleString()} indexed</span>
       </div>
     </div>
@@ -101,10 +125,20 @@ function openSearchModal() {
   const resultsEl = modal.querySelector('#omni-results');
   let activeHits = [];
   let selectedIdx = 0;
+  const spoilerFree = getSpoilerFree();
+  const currentCh = getActiveChapter();
 
   const close = () => modal.remove();
   modal.addEventListener('click', (e) => {
     if (e.target === modal || e.target.closest('#omni-close')) close();
+  });
+  modal.querySelectorAll('.search-prefix-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const stripped = input.value.replace(/^[a-z]+:\s*/i, '');
+      input.value = `${btn.dataset.prefix}${stripped}`;
+      renderHits(input.value);
+      input.focus();
+    });
   });
 
   function updateSelectionHighlight() {
@@ -127,7 +161,7 @@ function openSearchModal() {
       selectedIdx = 0;
 
       if (!activeHits.length) {
-        resultsEl.innerHTML = `<div class="small muted" style="padding:14px;">${omniSearch.entities.length.toLocaleString()} entries indexed. Try "Dark Matter", "Minerva", "M6-6-3", or "Costly Punch".</div>`;
+        resultsEl.innerHTML = `<div class="small muted" style="padding:14px;">${omniSearch.entities.length.toLocaleString()} entries indexed. Try <code>663</code>, <code>minrev</code>, <code>m: minerva</code>, <code>i: costly punch</code>, or <code>s: shade</code>.</div>`;
         return;
       }
 
@@ -155,17 +189,20 @@ function openSearchModal() {
         return;
       }
       resultsEl.innerHTML = activeHits
-        .map(
-          (h, idx) => `
+        .map((h, idx) => {
+          const isSpoiler = spoilerFree && h.spoilerChapter && h.spoilerChapter > currentCh;
+          const displayTitle = isSpoiler ? `[Ch. ${h.spoilerChapter} Spoiler — Open to Reveal]` : h.title;
+          const displaySub = isSpoiler ? `Hidden by Spoiler-Free Mode (Current: Ch. ${currentCh})` : (h.subtitle || '');
+          return `
           <button class="search-hit ${idx === 0 ? 'is-selected' : ''}" data-hit-idx="${idx}">
             <div style="min-width:0;">
-              <div style="font-weight:600;color:var(--text-primary);">${escapeHtml(h.title)}</div>
-              <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.subtitle || '')}</div>
+              <div style="font-weight:600;color:var(--text-primary);">${escapeHtml(displayTitle)}</div>
+              <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(displaySub)}</div>
             </div>
-            <span class="pill pill-cyan">${escapeHtml(h.typeLabel || h.type)}</span>
+            <span class="pill ${isSpoiler ? 'pill-warn' : 'pill-cyan'}">${escapeHtml(isSpoiler ? `Ch.${h.spoilerChapter} Spoiler` : (h.typeLabel || h.type))}</span>
           </button>
-        `
-        )
+        `;
+        })
         .join('');
     }
 
@@ -273,6 +310,14 @@ function ensureShellMounted() {
             <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
           </div>
           <div class="topbar-right">
+            <button type="button" class="topbar-util-btn" id="btn-spoiler-toggle" title="Toggle Chapter-Aware Spoiler-Free Mode">
+              <span id="spoiler-toggle-icon"></span>
+              <span class="util-label" id="spoiler-toggle-label">Spoilers</span>
+            </button>
+            <button type="button" class="topbar-util-btn" id="btn-theme-toggle" title="Switch Light / Mako Dark Theme">
+              <span id="theme-toggle-icon"></span>
+              <span class="util-label" id="theme-toggle-label">Dark</span>
+            </button>
             <button class="search-trigger" id="omni-btn">
               <span class="search-trigger-left">
                 ${icon('search', 14)}
@@ -294,6 +339,30 @@ function ensureShellMounted() {
   appEl.querySelector('#nav-fwd')?.addEventListener('click', () => router.forward());
   appEl.querySelector('#omni-btn')?.addEventListener('click', openSearchModal);
   appEl.querySelector('#sidebar-sync-btn')?.addEventListener('click', handleSyncUpdates);
+  appEl.querySelector('#btn-theme-toggle')?.addEventListener('click', () => {
+    const next = getColorMode() === 'dark' ? 'light' : 'dark';
+    setColorMode(next);
+    refreshTopbarToggles();
+    showToast(next === 'dark' ? 'Shinra Mako Dark Mode enabled' : 'Coastal Light Mode enabled');
+  });
+  appEl.querySelector('#btn-spoiler-toggle')?.addEventListener('click', () => {
+    const next = !getSpoilerFree();
+    setSpoilerFree(next);
+    refreshTopbarToggles();
+    showToast(next ? `Spoiler-Free Mode ON (hides content after Ch. ${getActiveChapter()})` : 'Spoiler-Free Mode OFF');
+    if (state.activeRoute) {
+      handleRoute(state.activeRoute, {
+        canGoBack: router.canGoBack(),
+        canGoForward: router.canGoForward(),
+        previousEntry: router.getPreviousEntry(),
+        nextEntry: router.getNextEntry(),
+        trail: router.getTrailEntries(),
+        currentIndex: router.index,
+        isRestoring: true,
+        restoreScrollY: window.scrollY || 0
+      });
+    }
+  });
 
   appEl.querySelector('#nav-trail-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -331,6 +400,32 @@ function ensureShellMounted() {
   });
 
   state.shellMounted = true;
+  refreshTopbarToggles();
+}
+
+function refreshTopbarToggles() {
+  const isDark = getColorMode() === 'dark';
+  const themeBtn = appEl.querySelector('#btn-theme-toggle');
+  const themeIcon = appEl.querySelector('#theme-toggle-icon');
+  const themeLbl = appEl.querySelector('#theme-toggle-label');
+  if (themeBtn && themeIcon && themeLbl) {
+    themeIcon.innerHTML = icon(isDark ? 'sun' : 'moon', 15);
+    themeLbl.textContent = isDark ? 'Light' : 'Dark';
+    themeBtn.title = isDark ? 'Switch to Light Mode' : 'Switch to Shinra Mako Dark Mode';
+  }
+
+  const spOn = getSpoilerFree();
+  const spBtn = appEl.querySelector('#btn-spoiler-toggle');
+  const spIcon = appEl.querySelector('#spoiler-toggle-icon');
+  const spLbl = appEl.querySelector('#spoiler-toggle-label');
+  if (spBtn && spIcon && spLbl) {
+    spBtn.classList.toggle('is-active', spOn);
+    spIcon.innerHTML = icon(spOn ? 'eye-off' : 'eye', 15);
+    spLbl.textContent = spOn ? `Ch.${getActiveChapter()} Shield` : 'Spoilers';
+    spBtn.title = spOn
+      ? `Spoiler-Free Mode ON (hides content past Ch. ${getActiveChapter()})`
+      : 'Enable Chapter-Aware Spoiler-Free Mode';
+  }
 }
 
 function renderSidebarZackStatus(gameInstance) {
@@ -542,6 +637,7 @@ function updateShell({ route, navInfo, gameInstance, routeMeta }) {
   }
 
   updateTopbarMeta({ routeMeta, navInfo, gameInstance });
+  refreshTopbarToggles();
   setDrawer(false);
   setTrailOpen(false);
   return appEl.querySelector('#page-content');
@@ -740,10 +836,12 @@ async function boot() {
   window.addEventListener('wiki:zack-updated', () => {
     if (state.shellMounted && state.activeGameInstance) {
       renderSidebarZackStatus(state.activeGameInstance);
+      refreshTopbarToggles();
     }
   });
 
   router.onChange(handleRoute);
+  applyTheme();
   router.init();
 }
 

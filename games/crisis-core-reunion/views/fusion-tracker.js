@@ -1,13 +1,54 @@
-import { escapeHtml, formatNum, showToast } from '../../../core/ui.js';
+import { escapeHtml, formatNum, icon, showToast } from '../../../core/ui.js';
+import { decodeSharePayload, encodeSharePayload } from '../../../core/storage.js';
 
-export function renderFusionTrackerView(container, ctx) {
+const STAT_PRIORITY = ['HP%', 'MP%', 'AP%', 'ATK', 'VIT', 'MAG', 'SPR', 'LCK'];
+const GRADE_BASE_SP = [0, 500, 1000, 1500, 2000, 3000, 4000, 5000, 7500];
+
+function isPctStat(stat) {
+  return String(stat || '').includes('%');
+}
+
+function statEffectiveRank(stat, val) {
+  if (!stat || stat === 'None' || !val) return 0;
+  return isPctStat(stat) ? Math.floor(val / 10) : val;
+}
+
+export function renderFusionTrackerView(container, ctx, selectedParam = null) {
   const materiaList = ctx.data.items.filter((i) => i.category === 'materia');
   const catalystList = ctx.data.items.filter((i) => i.fusion);
-  const stats = ctx.data.fusionRules?.statCategories || ['HP%', 'MP%', 'AP%', 'ATK', 'VIT', 'MAG', 'SPR', 'LCK'];
+  const stats = ctx.data.fusionRules?.statCategories || STAT_PRIORITY;
+  const goalBlueprints = ctx.data.fusionRules?.goalBlueprints || [];
   const checklistItems = ctx.config.checklistItems || [];
   const accessories = ctx.data.items.filter((i) => i.category === 'accessories');
   const blueprints = ctx.data.guides.endgameBuildBlueprints || [];
   const baseStatsTable = ctx.data.extra?.mechanics?.zackBaseStats || [];
+
+  // Handle Shareable Build URL: #/game/crisis-core-reunion/fusion-tracker/build:<base64>
+  if (selectedParam && String(selectedParam).startsWith('build:')) {
+    const code = String(selectedParam).slice(6);
+    if (ctx.viewState.lastImportedBuildCode !== code) {
+      ctx.viewState.lastImportedBuildCode = code;
+      try {
+        const decoded = decodeSharePayload(code);
+        if (decoded && Array.isArray(decoded.materia) && Array.isArray(decoded.accessories)) {
+          const cleanBuild = {
+            materia: decoded.materia.slice(0, 6).map((m) => ({
+              name: String(m?.name || ''),
+              stat: String(m?.stat || 'HP%'),
+              bonus: Number(m?.bonus) || 0
+            })),
+            accessories: decoded.accessories.slice(0, 4).map((a) => String(a || ''))
+          };
+          while (cleanBuild.materia.length < 6) cleanBuild.materia.push({ name: '', stat: 'HP%', bonus: 0 });
+          while (cleanBuild.accessories.length < 4) cleanBuild.accessories.push('');
+          ctx.storage.set('build', cleanBuild);
+          showToast('Loaded shared build from URL!');
+        }
+      } catch {
+        showToast('Could not decode shared build URL.', 'warn');
+      }
+    }
+  }
 
   const preload = ctx.storage.get('fusionPreload', null);
   if (preload) {
@@ -26,7 +67,9 @@ export function renderFusionTrackerView(container, ctx) {
       valB: 10,
       catId: catalystList.find((c) => c.name === 'Potion')?.id || catalystList[0]?.id || '',
       catQty: 20,
-      reverseTargetId: materiaList.find((m) => m.name === 'Costly Punch')?.id || materiaList[0]?.id || ''
+      reverseTargetId: materiaList.find((m) => m.name === 'Costly Punch')?.id || materiaList[0]?.id || '',
+      goalId: goalBlueprints[0]?.id || '',
+      goalStat: goalBlueprints[0]?.defaultStat || 'HP%'
     };
   }
   const state = ctx.viewState.fusion;
@@ -45,22 +88,45 @@ export function renderFusionTrackerView(container, ctx) {
 
     const matOutput = ctx.computeMateriaFusion
       ? ctx.computeMateriaFusion(state.matA, state.masterA, state.matB, state.masterB, state.catId)
-      : { resultItem: mA, resultClass: '—', targetGrade: 1, reason: '' };
+      : { resultItem: mA, resultClass: '—', targetGrade: 1, reason: '', orderSensitive: false, swappedResultName: null };
 
     const aHas = state.statA !== 'None' && state.valA > 0;
     const bHas = state.statB !== 'None' && state.valB > 0;
-    let baseStat = aHas ? state.statA : bHas ? state.statB : 'None';
-    let baseVal = aHas && bHas && state.statA === state.statB
-      ? Math.max(state.valA, state.valB) + Math.floor(Math.min(state.valA, state.valB) / 2)
-      : aHas
-        ? state.valA
-        : bHas
-          ? state.valB
-          : 0;
+    const rankA = statEffectiveRank(state.statA, state.valA);
+    const rankB = statEffectiveRank(state.statB, state.valB);
+    const prioA = STAT_PRIORITY.indexOf(state.statA);
+    const prioB = STAT_PRIORITY.indexOf(state.statB);
+
+    let baseStat = 'None';
+    let baseVal = 0;
+    let inheritanceNote = '';
+
+    if (aHas && bHas && state.statA === state.statB) {
+      baseStat = state.statA;
+      baseVal = Math.max(state.valA, state.valB) + Math.floor(Math.min(state.valA, state.valB) / 2);
+      inheritanceNote = `Matching ${baseStat}: higher (${Math.max(state.valA, state.valB)}) + half lower (${Math.floor(Math.min(state.valA, state.valB) / 2)}) = +${baseVal}${isPctStat(baseStat) ? '%' : ''}.`;
+    } else if (aHas && bHas) {
+      const aWins = rankA > rankB || (rankA === rankB && (prioA === -1 ? 99 : prioA) <= (prioB === -1 ? 99 : prioB));
+      const winStat = aWins ? state.statA : state.statB;
+      const winVal = aWins ? state.valA : state.valB;
+      const loseRank = aWins ? rankB : rankA;
+      baseStat = winStat;
+      const halfBonus = isPctStat(winStat) ? Math.floor(loseRank / 2) * 10 : Math.floor(loseRank / 2);
+      baseVal = winVal + halfBonus;
+      inheritanceNote = `${winStat} wins inheritance (${rankA} vs ${rankB} effective rank${rankA === rankB ? `; ${winStat} higher in HP>MP>AP>ATK>VIT>MAG>SPR>LCK` : ''}) + half of other (+${halfBonus}${isPctStat(winStat) ? '%' : ''}).`;
+    } else if (aHas) {
+      baseStat = state.statA;
+      baseVal = state.valA;
+    } else if (bHas) {
+      baseStat = state.statB;
+      baseVal = state.valB;
+    }
 
     const warnings = [];
     let added = 0;
     let finalStat = baseStat;
+    let convertedFrom = null;
+    let effectiveBase = baseVal;
 
     if (cat?.fusion) {
       const f = cat.fusion;
@@ -70,35 +136,55 @@ export function renderFusionTrackerView(container, ctx) {
       if (f.requiresExistingStat) {
         if (baseStat !== f.stat || baseVal <= 0) {
           warnings.push(
-            `${cat.name} is a consumable catalyst and ONLY amplifies an EXISTING ${f.stat} bonus. Because neither Materia currently has ${f.stat} > 0, it adds +0!`
+            `${cat.name} is a consumable catalyst and ONLY amplifies an EXISTING ${f.stat} bonus. Because the inherited stat is ${baseStat}, it adds +0!`
           );
         } else {
           added = rawAdd;
         }
       } else {
-        if (baseStat !== 'None' && baseStat !== f.stat) {
-          warnings.push(`Catalyst ${cat.name} converts the Materia's bonus from ${baseStat} to ${f.stat} (or combines depending on rank).`);
+        if (baseStat !== 'None' && baseStat !== f.stat && baseVal > 0) {
+          // Real Crisis Core 1-item Stat Conversion!
+          const lockedOut = (isPctStat(baseStat) && baseVal >= 990) || (!isPctStat(baseStat) && baseVal >= 99);
+          if (lockedOut && state.catQty < 2) {
+            warnings.push(
+              `At ${baseVal}${isPctStat(baseStat) ? '%' : ''} ${baseStat}, a single ${cat.name} may fail to override the stat rank! Keep intermediate Libra at +98 / +980% before converting.`
+            );
+          }
+          const baseEffRank = statEffectiveRank(baseStat, baseVal);
+          effectiveBase = isPctStat(f.stat) ? baseEffRank * 10 : baseEffRank;
+          convertedFrom = `${baseStat} +${baseVal}${isPctStat(baseStat) ? '%' : ''}`;
           finalStat = f.stat;
           added = rawAdd;
+          inheritanceNote = `Stat Swap via ${cat.name}: ${convertedFrom} converts cleanly to ${f.stat} +${effectiveBase}${isPctStat(f.stat) ? '%' : ''} + ${rawAdd}${isPctStat(f.stat) ? '%' : ''}!`;
         } else {
           finalStat = f.stat;
           added = rawAdd;
         }
       }
 
-      const cap = f.maxBonus || (finalStat.includes('%') ? 999 : 100);
-      const total = Math.min(cap, (finalStat === baseStat ? baseVal : 0) + added);
+      const cap = f.maxBonus || (isPctStat(finalStat) ? 999 : 100);
+      const total = Math.min(cap, effectiveBase + added);
       const isLibra = mA?.name === 'Libra' || mB?.name === 'Libra';
-      if (isLibra && ((finalStat.includes('%') && total >= 990) || (!finalStat.includes('%') && total >= 99))) {
+      if (isLibra && ((isPctStat(finalStat) && total >= 990) || (!isPctStat(finalStat) && total >= 99))) {
         warnings.push(
-          `Warning: Pushing an intermediate Libra transfer Materia to ${total}${finalStat.includes('%') ? '%' : ''} locks out some item conversions! Stop at 98 (or 980%) before transferring.`
+          `Libra Guardrail: Pushing an intermediate Libra carrier to ${total}${isPctStat(finalStat) ? '%' : ''} can lock out 1-item stat swaps! Stop at +98 (or +980% HP) until final transfer.`
         );
       }
 
-      return { mA, mB, cat, matOutput, finalStat, total, added, cap, warnings };
+      // Estimated SP cost: Grade base + stat tier SP + catalyst SP
+      const g = Math.max(1, Math.min(8, matOutput.targetGrade || 1));
+      const baseSp = GRADE_BASE_SP[g] || 1000;
+      const finalRank = statEffectiveRank(finalStat, total);
+      const statSp = finalRank * 150 + (finalRank >= 50 ? (finalRank - 50) * 200 : 0);
+      const catSp = state.catQty * (cat.category === 'max-tier-fusion' ? 300 : cat.category === 'stat-stones' ? 150 : 60);
+      const spCost = baseSp + statSp + catSp;
+
+      return { mA, mB, cat, matOutput, finalStat, total, added, cap, warnings, inheritanceNote, spCost, convertedFrom };
     }
 
-    return { mA, mB, cat, matOutput, finalStat, total: baseVal, added: 0, cap: 999, warnings };
+    const g = Math.max(1, Math.min(8, matOutput.targetGrade || 1));
+    const spCost = (GRADE_BASE_SP[g] || 1000) + statEffectiveRank(finalStat, baseVal) * 150;
+    return { mA, mB, cat, matOutput, finalStat, total: baseVal, added: 0, cap: 999, warnings, inheritanceNote, spCost, convertedFrom: null };
   }
 
   function computeBuildSummary(zack) {
@@ -196,17 +282,39 @@ export function renderFusionTrackerView(container, ctx) {
       return `<span style="color:var(--accent-secondary);font-weight:700;">${escapeHtml(name)}</span>`;
     };
 
+    const activeGoal = goalBlueprints.find((g) => g.id === state.goalId) || goalBlueprints[0] || null;
+    const unlockedShops = ctx.storage.get('unlockedShops', { shop_shinra_shop: true });
+    const hasQmc = Boolean(unlockedShops.shop_research_dept_qmc_plus || unlockedShops.shop_research_dept_qmc);
+    const hasShade = Boolean(unlockedShops.shop_online_shop_shade || unlockedShops.shop_net_shop_shade);
+    const statCatalystByStat = {
+      'HP%': { id: 'item_fat_chocobo_feather', name: 'Fat Chocobo Feather', mission: 'M6-6-6' },
+      'MP%': { id: 'item_lunar_harp', name: 'Lunar Harp', mission: 'M9-5-5' },
+      'AP%': { id: 'item_zeio_nut', name: 'Zeio Nut', mission: 'M9-5-5' },
+      ATK: { id: 'item_hero_drink', name: 'Hero Drink', mission: 'M9-6-3' },
+      VIT: { id: 'item_adamantite', name: 'Adamantite', mission: 'M9-6-5' },
+      MAG: { id: 'item_dark_matter', name: 'Dark Matter', mission: 'M6-6-3' },
+      SPR: { id: 'item_mythril', name: 'Mythril', mission: 'M7-3-5' },
+      LCK: { id: 'item_gysahl_greens', name: 'Gysahl Greens', mission: 'M9-5-5' }
+    };
+    const goalCat = statCatalystByStat[state.goalStat] || statCatalystByStat['HP%'];
+
     container.innerHTML = `
       <div class="section-header">
         <div>
-          <div class="brand-sub">True Fusion Engine & Live Build Stat Calculator</div>
+          <div class="brand-sub">True Fusion Engine, Goal Planner & Live Build Stat Calculator</div>
           <h1>Materia Fusion Engine & Build Calculator</h1>
         </div>
         <span class="pill pill-mako mono">Auto-saved to localStorage</span>
       </div>
 
       <section class="card card-glow" style="margin-bottom:18px;">
-        <h2 style="margin-top:0;">True Materia Fusion Simulator (Result + Stats)</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h2 style="margin:0;">True Materia Fusion Simulator (Order-Sensitive + SP Cost)</h2>
+          <button type="button" class="btn btn-sm" id="btn-swap-slots" title="Swap Slot 1 and Slot 2 (order matters in Crisis Core!)">
+            ${icon('swap', 14)} Swap Slot 1 ↔ Slot 2
+          </button>
+        </div>
+
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="card" style="background:var(--bg-secondary);">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -259,8 +367,8 @@ export function renderFusionTrackerView(container, ctx) {
         </div>
 
         <div class="card fusion-result-banner" style="background:var(--bg-primary);margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-            <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+            <div style="flex:1;min-width:240px;">
               <div class="small muted">Resulting Materia & Stat Bonus</div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:3px;">
                 ${
@@ -271,14 +379,75 @@ export function renderFusionTrackerView(container, ctx) {
                 <span style="font-size:1.2rem;font-weight:800;color:var(--accent);" class="mono">
                   ${sim.finalStat === 'None' ? 'No Stat Bonus (+0)' : `${escapeHtml(sim.finalStat)} +${sim.total}${sim.finalStat.includes('%') ? '%' : ''}`}
                 </span>
+                ${sim.matOutput?.orderSensitive ? `<span class="pill pill-warn" title="Swapping Slot 1 and Slot 2 yields ${escapeHtml(sim.matOutput.swappedResultName)}">Order-Sensitive (Swap → ${escapeHtml(sim.matOutput.swappedResultName)})</span>` : ''}
+                ${sim.convertedFrom ? `<span class="pill pill-mako">Stat Swap: ${escapeHtml(sim.convertedFrom)} → ${escapeHtml(sim.finalStat)}</span>` : ''}
               </div>
               <div class="small muted" style="margin-top:4px;">${escapeHtml(sim.matOutput?.reason || '')} ${escapeHtml(sim.cat?.fusion?.notes || '')}</div>
+              ${sim.inheritanceNote ? `<div class="small" style="margin-top:4px;color:var(--accent-secondary);">${escapeHtml(sim.inheritanceNote)}</div>` : ''}
             </div>
-            <div class="small mono muted">Grade ${sim.matOutput?.targetGrade || 1} · Catalyst: +${sim.added} (Cap +${sim.cap})</div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              <span class="pill pill-cyan mono">Est. Cost: ~${formatNum(sim.spCost)} SP</span>
+              <span class="small mono muted">Grade ${sim.matOutput?.targetGrade || 1} · Catalyst: +${sim.added} (Cap +${sim.cap})</span>
+            </div>
           </div>
         </div>
 
         ${sim.warnings.map((w) => `<div class="alert alert-warn" style="margin-top:8px;">${escapeHtml(w)}</div>`).join('')}
+
+        ${
+          activeGoal
+            ? `
+          <div class="sub-panel" style="margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <strong class="small" style="color:var(--accent);">Interactive Goal Builder (Multi-Step Crafting Path)</strong>
+                <div class="small muted">Pick an endgame Materia + desired max stat to get the cheapest step-by-step path for Ch. ${zack.chapter}.</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <select id="goal-target" class="select">
+                  ${goalBlueprints.map((gb) => `<option value="${escapeHtml(gb.id)}" ${gb.id === activeGoal.id ? 'selected' : ''}>Target: ${escapeHtml(gb.name)}</option>`).join('')}
+                </select>
+                <select id="goal-stat" class="select">
+                  ${stats.map((s) => `<option value="${s}" ${s === state.goalStat ? 'selected' : ''}>Goal Stat: ${s} ${s.includes('%') ? '+999%' : '+100'}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <span class="pill ${zack.chapter >= activeGoal.minChapter ? 'pill-mako' : 'pill-warn'}">
+                ${zack.chapter >= activeGoal.minChapter ? `Ready at Ch. ${zack.chapter}` : `Recommended Ch. ${activeGoal.minChapter}+`}
+              </span>
+              <span class="pill ${hasQmc ? 'pill-mako' : 'pill-cyan'}">${hasQmc ? '✓ QMC+ DMW Shop Unlocked' : 'No QMC+ yet (use shortcut / mission DMW)'}</span>
+              ${hasShade ? '<span class="pill pill-mako">✓ Online Shop Shade Unlocked</span>' : ''}
+              <a class="pill pill-link pill-cyan" href="#/game/${escapeHtml(slug)}/items/${encodeURIComponent(goalCat.id)}">
+                Final Swap Catalyst: 2× ${escapeHtml(goalCat.name)} (${escapeHtml(goalCat.mission)}) →
+              </a>
+            </div>
+
+            <div class="step-timeline" style="margin-bottom:10px;">
+              ${(activeGoal.steps || [])
+                .map(
+                  (st, sIdx) => `
+                  <div class="step-item">
+                    <div class="step-item-head">
+                      <strong style="color:var(--accent);">${escapeHtml(st.title)}</strong>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        ${st.missionId ? `<a class="pill pill-link pill-mako mono" href="#/game/${escapeHtml(slug)}/missions/${encodeURIComponent(st.missionId)}">${escapeHtml(st.missionId)}</a>` : ''}
+                        ${st.matA && st.matB ? `<button type="button" class="btn btn-sm" data-goal-step="${sIdx}">Load into Sim</button>` : ''}
+                      </div>
+                    </div>
+                    <div class="small prose">${escapeHtml(st.detail)}</div>
+                  </div>
+                `
+                )
+                .join('')}
+            </div>
+
+            <div class="alert alert-mako small"><strong>Reunion Shortcut:</strong> ${escapeHtml(activeGoal.reunionShortcut)}</div>
+          </div>
+        `
+            : ''
+        }
 
         <div class="sub-panel" style="margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -338,6 +507,7 @@ export function renderFusionTrackerView(container, ctx) {
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${blueprints.map((bp, idx) => `<button class="btn btn-sm" data-load-bp="${idx}">Load: ${escapeHtml(bp.name.split('(')[0].trim())}</button>`).join('')}
+            <button class="btn btn-sm" id="btn-share-build">${icon('share', 13)} Share Build URL</button>
             <button class="btn btn-sm btn-primary" id="btn-save-preset">Save Preset</button>
           </div>
         </div>
@@ -476,6 +646,43 @@ export function renderFusionTrackerView(container, ctx) {
       </section>
     `;
 
+    container.querySelector('#btn-swap-slots')?.addEventListener('click', () => {
+      [state.matA, state.matB] = [state.matB, state.matA];
+      [state.masterA, state.masterB] = [state.masterB, state.masterA];
+      [state.statA, state.statB] = [state.statB, state.statA];
+      [state.valA, state.valB] = [state.valB, state.valA];
+      showToast('Swapped Slot 1 ↔ Slot 2');
+      render();
+    });
+    container.querySelector('#goal-target')?.addEventListener('change', (e) => {
+      state.goalId = e.target.value;
+      const found = goalBlueprints.find((g) => g.id === state.goalId);
+      if (found?.defaultStat) state.goalStat = found.defaultStat;
+      render();
+    });
+    container.querySelector('#goal-stat')?.addEventListener('change', (e) => {
+      state.goalStat = e.target.value;
+      render();
+    });
+    container.querySelectorAll('[data-goal-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = activeGoal?.steps?.[Number(btn.dataset.goalStep)];
+        if (!st) return;
+        if (st.matA) state.matA = st.matA;
+        if (st.matB) state.matB = st.matB;
+        state.masterA = false;
+        state.masterB = false;
+        if (st.matB === 'item_libra' && st.matA !== 'item_libra') {
+          state.statB = 'MAG';
+          state.valB = 98;
+          state.catId = goalCat.id;
+          state.catQty = 2;
+        }
+        showToast(`Loaded "${st.title}" into Simulator`);
+        render();
+      });
+    });
+
     container.querySelector('#sim-mata').addEventListener('change', (e) => { state.matA = e.target.value; render(); });
     container.querySelector('#sim-masta').addEventListener('change', (e) => { state.masterA = e.target.checked; render(); });
     container.querySelector('#sim-stata').addEventListener('change', (e) => { state.statA = e.target.value; render(); });
@@ -520,6 +727,18 @@ export function renderFusionTrackerView(container, ctx) {
         showToast(`Loaded ${bp.name.split('(')[0].trim()}`);
         render();
       });
+    });
+
+    container.querySelector('#btn-share-build')?.addEventListener('click', async () => {
+      const code = encodeSharePayload(ctx.getZackState().build);
+      const shareHash = `#/game/${slug}/fusion-tracker/build:${code}`;
+      const fullUrl = `${window.location.origin}${window.location.pathname}${shareHash}`;
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        showToast('Shareable Build URL copied to clipboard!');
+      } catch {
+        window.prompt('Copy your shareable Build URL:', fullUrl);
+      }
     });
 
     container.querySelector('#btn-save-preset')?.addEventListener('click', () => {

@@ -1,10 +1,11 @@
-import { escapeHtml, formatNum, icon, openLightbox, showToast } from '../../../core/ui.js';
+import { escapeHtml, formatNum, getSpoilerFree, icon, openLightbox, showToast } from '../../../core/ui.js';
 
 export function renderStoryView(container, ctx, selectedParam = null) {
   const slug = ctx.meta.slug;
   const extra = ctx.data.extra || {};
   const chapters = extra.storyChapters || [];
   const minigames = extra.minigames || [];
+  const subChecklists = extra.subChecklists || [];
   const magicPots = extra.magicPotEncounters || [];
 
   let activeTab = ctx.storage.get('storyTab', 'chapters');
@@ -56,6 +57,9 @@ export function renderStoryView(container, ctx, selectedParam = null) {
   function render() {
     const storyDone = ctx.storage.get('storyDone', {});
     const magicPotDone = ctx.storage.get('magicPotDone', {});
+    const subDone = ctx.storage.get('storySubChecks', {});
+    const zack = ctx.getZackState();
+    const spoilerFree = getSpoilerFree();
     const chCount = chapters.filter((c) => storyDone[c.id]).length;
     const mpCount = magicPots.filter((mp) => magicPotDone[mp.id]).length;
 
@@ -64,7 +68,7 @@ export function renderStoryView(container, ctx, selectedParam = null) {
         <div>
           <div class="brand-sub">Main Scenario, Side-Quests & Special Encounters</div>
           <h1>Story Walkthrough, Mini-Games & Magic Pots</h1>
-          <p class="muted small" style="margin:4px 0 0;">Complete Chapters 1–10 walkthroughs with story boss dossiers, all 10 mini-games + Safe Code solver, and all 6 Magic Pot sequences.</p>
+          <p class="muted small" style="margin:4px 0 0;">Complete Chapters 1–10 walkthroughs with story boss dossiers, interactive side-quest checklists + Safe Code solver, and all 6 Magic Pot sequences.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <span class="pill pill-mako mono">Chapters ${chCount}/${chapters.length}</span>
@@ -74,7 +78,7 @@ export function renderStoryView(container, ctx, selectedParam = null) {
 
       <div class="seg-tabs" id="story-tabs">
         <button class="seg-tab ${activeTab === 'chapters' ? 'active' : ''}" data-stab="chapters">Chapters 1–10</button>
-        <button class="seg-tab ${activeTab === 'minigames' ? 'active' : ''}" data-stab="minigames">Mini-Games & Safe Code</button>
+        <button class="seg-tab ${activeTab === 'minigames' ? 'active' : ''}" data-stab="minigames">Mini-Games, Checklists & Safe</button>
         <button class="seg-tab ${activeTab === 'magic-pot' ? 'active' : ''}" data-stab="magic-pot">Magic Pot (All 6)</button>
       </div>
 
@@ -89,13 +93,14 @@ export function renderStoryView(container, ctx, selectedParam = null) {
       const prevCh = chIndex > 0 ? chapters[chIndex - 1] : null;
       const nextCh = chIndex < chapters.length - 1 ? chapters[chIndex + 1] : null;
       const isDone = Boolean(storyDone[ch?.id]);
+      const isSpoiler = Boolean(ch && spoilerFree && ch.chapter > zack.chapter);
 
       body.innerHTML = `
         <div class="chip-row" id="ch-chips">
           ${chapters
             .map(
               (c) =>
-                `<button class="chip ${c.id === ch?.id ? 'active' : ''}" data-chid="${escapeHtml(c.id)}">${storyDone[c.id] ? '✓ ' : ''}Ch. ${c.chapter}</button>`
+                `<button class="chip ${c.id === ch?.id ? 'active' : ''}" data-chid="${escapeHtml(c.id)}">${storyDone[c.id] ? '✓ ' : ''}Ch. ${c.chapter}${spoilerFree && c.chapter > zack.chapter ? ' 🔒' : ''}</button>`
             )
             .join('')}
         </div>
@@ -103,89 +108,104 @@ export function renderStoryView(container, ctx, selectedParam = null) {
         ${
           ch
             ? `
-          <article class="card card-glow" style="margin-bottom:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-              <div>
-                <div class="brand-sub">${escapeHtml(ch.location)}</div>
-                <h2 style="margin:2px 0 4px;">${escapeHtml(ch.title)}</h2>
-                <p class="prose muted" style="margin:0;">${escapeHtml(ch.summary)}</p>
-              </div>
-              <label class="btn btn-sm ${isDone ? 'btn-primary' : ''}" style="cursor:pointer;">
-                <input type="checkbox" id="ch-done-chk" ${isDone ? 'checked' : ''} style="margin-right:6px;" />
-                ${isDone ? '✓ Chapter Cleared' : 'Mark Chapter Cleared'}
-              </label>
-            </div>
-
-            ${ch.missableAlert ? `<div class="alert alert-danger small" style="margin-bottom:14px;">${escapeHtml(ch.missableAlert)}</div>` : ''}
-
-            <div class="grid-2" style="margin-bottom:14px;">
-              <div class="sub-panel">
-                <h4 style="margin:0 0 8px;color:var(--accent);">Key Story & Missable Objectives</h4>
-                <ul class="boss-bullet-list small">
-                  ${(ch.keyObjectives || []).map((obj) => `<li>${escapeHtml(obj)}</li>`).join('')}
-                </ul>
-              </div>
-              <div class="sub-panel">
-                <h4 style="margin:0 0 8px;color:var(--accent-secondary);">Notable Chapter Pickups & Unlocks</h4>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                  ${(ch.storyPickups || []).map((pk) => `<span class="pill pill-cyan">${escapeHtml(pk)}</span>`).join('')}
-                </div>
-              </div>
-            </div>
-
-            <h3 style="margin:0 0 10px;">Story Bosses in Chapter ${ch.chapter}</h3>
-            <div class="grid-2">
-              ${(ch.bosses || [])
-                .map((b) => {
-                  const en = ctx.indexes.enemyById.get(b.enemyId);
-                  const port = ctx.resolvePortrait(en);
-                  const affWeak = (en?.affinities?.weak || []).join(', ');
-                  const affAbs = (en?.affinities?.absorb || []).join(', ');
-                  return `
-                  <div class="sub-panel" style="display:flex;gap:12px;align-items:flex-start;">
-                    ${
-                      en
-                        ? `
-                      <div class="enemy-thumb js-story-zoom" data-eid="${escapeHtml(en.id)}" style="width:62px;height:62px;flex-shrink:0;" title="Tap to zoom">
-                        <img referrerpolicy="no-referrer" src="${escapeHtml(port.primary)}" alt="${escapeHtml(en.name)}" onerror="if(this.dataset.step!=='1'){this.dataset.step='1';this.src='${escapeHtml(port.secondary)}';}else{this.onerror=null;this.src='${escapeHtml(port.fallback)}';}" />
-                      </div>
-                    `
-                        : ''
-                    }
-                    <div style="min-width:0;flex:1;">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                        ${
-                          en
-                            ? `<a href="#/game/${escapeHtml(slug)}/enemies/${encodeURIComponent(en.id)}" style="font-weight:700;">${escapeHtml(b.name)}</a>`
-                            : `<strong>${escapeHtml(b.name)}</strong>`
-                        }
-                        ${en ? `<span class="pill pill-danger mono">Hard HP ${formatNum(en.stats?.hpHard)}</span>` : ''}
-                      </div>
-                      ${affWeak || affAbs ? `<div class="small muted mono" style="margin:3px 0;">${affWeak ? `Weak: ${escapeHtml(affWeak)}` : ''}${affWeak && affAbs ? ' · ' : ''}${affAbs ? `Absorb: ${escapeHtml(affAbs)}` : ''}</div>` : ''}
-                      <div class="small" style="margin-top:4px;">${escapeHtml(b.tactics)}</div>
-                    </div>
-                  </div>
-                `;
-                })
-                .join('')}
-            </div>
-
+          <article class="card card-glow ${isSpoiler ? 'spoiler-guard' : ''}" style="margin-bottom:16px;">
             ${
-              prevCh || nextCh
-                ? `
-              <div class="dossier-pager">
-                <div>${prevCh ? `<button type="button" class="btn btn-sm" data-step-ch="${escapeHtml(prevCh.id)}">${icon('chevron-left', 14)} Chapter ${prevCh.chapter}</button>` : ''}</div>
-                <div>${nextCh ? `<button type="button" class="btn btn-sm" data-step-ch="${escapeHtml(nextCh.id)}">Chapter ${nextCh.chapter} ${icon('chevron-right', 14)}</button>` : ''}</div>
-              </div>
-            `
+              isSpoiler
+                ? `<div class="spoiler-badge-overlay" data-reveal-spoiler="1">
+                    <span class="pill pill-warn" style="font-size:0.9rem;padding:5px 12px;">${icon('eye-off', 15)} Chapter ${ch.chapter} Spoiler Shield Active</span>
+                    <span class="small muted">Your current chapter is Ch. ${zack.chapter}. Tap anywhere to reveal Ch. ${ch.chapter} walkthrough & bosses.</span>
+                  </div>`
                 : ''
             }
+            <div class="${isSpoiler ? 'spoiler-inner' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <div class="brand-sub">${escapeHtml(ch.location)}</div>
+                  <h2 style="margin:2px 0 4px;">${escapeHtml(ch.title)}</h2>
+                  <p class="prose muted" style="margin:0;">${escapeHtml(ch.summary)}</p>
+                </div>
+                <label class="btn btn-sm ${isDone ? 'btn-primary' : ''}" style="cursor:pointer;">
+                  <input type="checkbox" id="ch-done-chk" ${isDone ? 'checked' : ''} style="margin-right:6px;" />
+                  ${isDone ? '✓ Chapter Cleared' : 'Mark Chapter Cleared'}
+                </label>
+              </div>
+
+              ${ch.missableAlert ? `<div class="alert alert-danger small" style="margin-bottom:14px;">${escapeHtml(ch.missableAlert)}</div>` : ''}
+
+              <div class="grid-2" style="margin-bottom:14px;">
+                <div class="sub-panel">
+                  <h4 style="margin:0 0 8px;color:var(--accent);">Key Story & Missable Objectives</h4>
+                  <ul class="boss-bullet-list small">
+                    ${(ch.keyObjectives || []).map((obj) => `<li>${escapeHtml(obj)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="sub-panel">
+                  <h4 style="margin:0 0 8px;color:var(--accent-secondary);">Notable Chapter Pickups & Unlocks</h4>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    ${(ch.storyPickups || []).map((pk) => `<span class="pill pill-cyan">${escapeHtml(pk)}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <h3 style="margin:0 0 10px;">Story Bosses in Chapter ${ch.chapter}</h3>
+              <div class="grid-2">
+                ${(ch.bosses || [])
+                  .map((b) => {
+                    const en = ctx.indexes.enemyById.get(b.enemyId);
+                    const port = ctx.resolvePortrait(en);
+                    const affWeak = (en?.affinities?.weak || []).join(', ');
+                    const affAbs = (en?.affinities?.absorb || []).join(', ');
+                    return `
+                    <div class="sub-panel" style="display:flex;gap:12px;align-items:flex-start;">
+                      ${
+                        en
+                          ? `
+                        <div class="enemy-thumb js-story-zoom" data-eid="${escapeHtml(en.id)}" style="width:62px;height:62px;flex-shrink:0;" title="Tap to zoom">
+                          <img referrerpolicy="no-referrer" src="${escapeHtml(port.primary)}" alt="${escapeHtml(en.name)}" onerror="if(this.dataset.step!=='1'){this.dataset.step='1';this.src='${escapeHtml(port.secondary)}';}else{this.onerror=null;this.src='${escapeHtml(port.fallback)}';}" />
+                        </div>
+                      `
+                          : ''
+                      }
+                      <div style="min-width:0;flex:1;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                          ${
+                            en
+                              ? `<a href="#/game/${escapeHtml(slug)}/enemies/${encodeURIComponent(en.id)}" style="font-weight:700;">${escapeHtml(b.name)}</a>`
+                              : `<strong>${escapeHtml(b.name)}</strong>`
+                          }
+                          ${en ? `<span class="pill pill-danger mono">Hard HP ${formatNum(en.stats?.hpHard)}</span>` : ''}
+                        </div>
+                        ${affWeak || affAbs ? `<div class="small muted mono" style="margin:3px 0;">${affWeak ? `Weak: ${escapeHtml(affWeak)}` : ''}${affWeak && affAbs ? ' · ' : ''}${affAbs ? `Absorb: ${escapeHtml(affAbs)}` : ''}</div>` : ''}
+                        <div class="small" style="margin-top:4px;">${escapeHtml(b.tactics)}</div>
+                      </div>
+                    </div>
+                  `;
+                  })
+                  .join('')}
+              </div>
+
+              ${
+                prevCh || nextCh
+                  ? `
+                <div class="dossier-pager">
+                  <div>${prevCh ? `<button type="button" class="btn btn-sm" data-step-ch="${escapeHtml(prevCh.id)}">${icon('chevron-left', 14)} Chapter ${prevCh.chapter}</button>` : ''}</div>
+                  <div>${nextCh ? `<button type="button" class="btn btn-sm" data-step-ch="${escapeHtml(nextCh.id)}">Chapter ${nextCh.chapter} ${icon('chevron-right', 14)}</button>` : ''}</div>
+                </div>
+              `
+                  : ''
+              }
+            </div>
           </article>
         `
             : ''
         }
       `;
 
+      body.querySelectorAll('[data-reveal-spoiler]').forEach((ov) => {
+        ov.addEventListener('click', () => {
+          ov.closest('.spoiler-guard')?.classList.add('spoiler-revealed');
+        });
+      });
       body.querySelectorAll('#ch-chips .chip, [data-step-ch]').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeChapterId = btn.dataset.chid || btn.dataset.stepCh;
@@ -247,11 +267,76 @@ export function renderStoryView(container, ctx, selectedParam = null) {
           </div>
         </section>
 
+        ${
+          subChecklists.length
+            ? `
+          <section style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <h2 style="margin:0;">Interactive Missable Side-Quest Checklists</h2>
+              <span class="pill pill-mako mono">Auto-saved to localStorage</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${subChecklists
+                .map((sc, sIdx) => {
+                  const items = sc.items || [];
+                  const doneCount = items.filter((it) => subDone[it.id]).length;
+                  const ptsTotal = sc.isPoints
+                    ? items.reduce((acc, it) => acc + (subDone[it.id] ? Number(it.points || 0) : 0), 0)
+                    : 0;
+                  const metGoal = sc.isPoints ? ptsTotal >= (sc.targetPoints || 60) : doneCount === items.length;
+                  return `
+                  <details class="guide-accordion" ${sIdx === 0 ? 'open' : ''}>
+                    <summary>
+                      <div style="min-width:0;">
+                        <strong style="font-size:1.02rem;">${escapeHtml(sc.title)}</strong>
+                        <div class="small muted">${escapeHtml(sc.guardrail || '')}</div>
+                      </div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                        <span class="pill pill-cyan mono">${escapeHtml(sc.chapter)}</span>
+                        ${
+                          sc.isPoints
+                            ? `<span class="pill ${metGoal ? 'pill-mako' : 'pill-warn'} mono">${ptsTotal} / ${sc.targetPoints || 60} pts ${metGoal ? '✓' : ''}</span>`
+                            : `<span class="pill ${metGoal ? 'pill-mako' : 'pill-warn'} mono">${doneCount}/${items.length} ${metGoal ? '✓' : ''}</span>`
+                        }
+                        ${sc.trophy ? `<span class="pill pill-mako">${escapeHtml(sc.trophy)}</span>` : ''}
+                      </div>
+                    </summary>
+                    <div class="guide-accordion-body">
+                      <div style="display:flex;flex-direction:column;gap:7px;padding-top:10px;">
+                        ${items
+                          .map(
+                            (it) => `
+                          <label class="sub-panel small" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer;">
+                            <span style="display:flex;gap:8px;align-items:flex-start;flex:1;">
+                              <input type="checkbox" data-sub-chk="${escapeHtml(it.id)}" ${subDone[it.id] ? 'checked' : ''} style="margin-top:3px;" />
+                              <span>
+                                <strong>${escapeHtml(it.label)}</strong>
+                                <div class="muted" style="margin-top:2px;">${escapeHtml(it.detail)}</div>
+                              </span>
+                            </span>
+                            ${it.points ? `<span class="pill pill-cyan mono">+${it.points} pts</span>` : ''}
+                          </label>
+                        `
+                          )
+                          .join('')}
+                      </div>
+                    </div>
+                  </details>
+                `;
+                })
+                .join('')}
+            </div>
+          </section>
+        `
+            : ''
+        }
+
+        <h2 style="margin:0 0 10px;">All 10 Mini-Game Reference Guides</h2>
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${minigames
             .map(
-              (mg, idx) => `
-              <details class="guide-accordion" ${idx === 0 ? 'open' : ''}>
+              (mg) => `
+              <details class="guide-accordion">
                 <summary>
                   <div style="min-width:0;">
                     <strong style="font-size:1.02rem;">${escapeHtml(mg.title)}</strong>
@@ -288,6 +373,15 @@ export function renderStoryView(container, ctx, selectedParam = null) {
       };
       ['#safe-d1', '#safe-d2', '#safe-d3', '#safe-d4'].forEach((sel) => {
         body.querySelector(sel)?.addEventListener('input', updateSafe);
+      });
+      body.querySelectorAll('[data-sub-chk]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const cur = ctx.storage.get('storySubChecks', {});
+          cur[el.dataset.subChk] = el.checked;
+          ctx.storage.set('storySubChecks', cur);
+          showToast('Side-quest checklist saved');
+          render();
+        });
       });
     } else {
       body.innerHTML = `

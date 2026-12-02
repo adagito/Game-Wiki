@@ -1,6 +1,7 @@
 import {
   escapeHtml,
   formatNum,
+  getSpoilerFree,
   icon,
   openLightbox,
   renderDossierNavBar,
@@ -155,6 +156,8 @@ export function renderEnemiesView(container, ctx, selectedEnemyId = null) {
         host.innerHTML = `<div class="empty-state">No enemies match your filter.</div>`;
         return;
       }
+      const spoilerFree = getSpoilerFree();
+      const curCh = ctx.getZackState().chapter;
       host.innerHTML = `
         <div class="grid-auto">
           ${filtered
@@ -168,21 +171,32 @@ export function renderEnemiesView(container, ctx, selectedEnemyId = null) {
                 !mBadges && en.storyChapter
                   ? `<a class="pill pill-link pill-warn mono" href="#/game/${escapeHtml(ctx.meta.slug)}/story/ch_${en.storyChapter}">Story Ch.${en.storyChapter}</a>`
                   : '';
+              const isSpoiler = spoilerFree && en.storyChapter && en.storyChapter > curCh;
               return `
-              <article class="gallery-card">
-                <div class="gallery-thumb" data-zoom-id="${escapeHtml(en.id)}" title="Tap to zoom portrait">
-                  ${imgAttrHtml(port, en.name)}
-                </div>
-                <div class="gallery-meta">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                    <a href="#/game/${escapeHtml(ctx.meta.slug)}/enemies/${encodeURIComponent(en.id)}" style="font-weight:700;font-size:1rem;">${escapeHtml(en.name)}</a>
-                    <span class="pill ${en.isBoss ? 'pill-danger' : 'pill-cyan'}">${escapeHtml(en.isBoss ? 'Boss' : en.family)}</span>
+              <article class="gallery-card ${isSpoiler ? 'spoiler-guard' : ''}">
+                ${
+                  isSpoiler
+                    ? `<div class="spoiler-badge-overlay" data-reveal-spoiler="1">
+                        <span class="pill pill-warn">${icon('eye-off', 13)} Ch. ${en.storyChapter} Story Spoiler</span>
+                        <span class="small muted">Tap to reveal</span>
+                      </div>`
+                    : ''
+                }
+                <div class="${isSpoiler ? 'spoiler-inner' : ''}">
+                  <div class="gallery-thumb" data-zoom-id="${escapeHtml(en.id)}" title="Tap to zoom portrait">
+                    ${imgAttrHtml(port, en.name)}
                   </div>
-                  <div class="small muted mono">Lv.${en.stats?.level ?? '?'} · Hard HP ${formatNum(en.stats?.hpHard)}</div>
-                  ${renderLootGrid(en, ctx)}
-                  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">
-                    ${mBadges || storyBadge || `<span class="small muted">${escapeHtml((en.storyLocations || [])[0] || 'Story Encounter')}</span>`}
-                    ${(en.spawns || []).length > 3 ? `<span class="small muted">+${en.spawns.length - 3}</span>` : ''}
+                  <div class="gallery-meta">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <a href="#/game/${escapeHtml(ctx.meta.slug)}/enemies/${encodeURIComponent(en.id)}" style="font-weight:700;font-size:1rem;">${escapeHtml(en.name)}</a>
+                      <span class="pill ${en.isBoss ? 'pill-danger' : 'pill-cyan'}">${escapeHtml(en.isBoss ? 'Boss' : en.family)}</span>
+                    </div>
+                    <div class="small muted mono">Lv.${en.stats?.level ?? '?'} · Hard HP ${formatNum(en.stats?.hpHard)}</div>
+                    ${renderLootGrid(en, ctx)}
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">
+                      ${mBadges || storyBadge || `<span class="small muted">${escapeHtml((en.storyLocations || [])[0] || 'Story Encounter')}</span>`}
+                      ${(en.spawns || []).length > 3 ? `<span class="small muted">+${en.spawns.length - 3}</span>` : ''}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -192,6 +206,12 @@ export function renderEnemiesView(container, ctx, selectedEnemyId = null) {
         </div>
       `;
 
+      host.querySelectorAll('[data-reveal-spoiler]').forEach((ov) => {
+        ov.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ov.closest('.spoiler-guard')?.classList.add('spoiler-revealed');
+        });
+      });
       wireZoomHandlers();
       return;
     }

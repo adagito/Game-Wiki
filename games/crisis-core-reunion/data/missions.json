@@ -61,7 +61,8 @@
         "Sweep groups with Assault Twister or basic combos."
       ],
       "proTip": "Later on, M1-1-1 is the #1 AFK DMW mastering mission: equip 4x boost Materia + Regen/Auto-Potion and let Sentries hit you while you earn 100% DMW."
-    }
+    },
+    "routeNotes": "AFK DMW & Materia Mastering hub: low-damage Shinra Troopers let DMW reels spin nonstop with Faerie Ring + Moogle Power or Character DMW Materia."
   },
   {
     "id": "M1-1-2",
@@ -214,7 +215,8 @@
         "Top off HP with Aerial Drain or Curaga between spawns until all 50 fall."
       ],
       "proTip": "Pairing Drain/Aerial Drain with Wall lets you clear all 50 troopers without spending items."
-    }
+    },
+    "routeNotes": "Unlocked in Ch. 8 (50 Shinra Troops): fastest mission for farming Buster Sword Proficiency Strong Attack (31.66%) and Command Kills (31.66%)."
   },
   {
     "id": "M1-1-4",
@@ -513,7 +515,8 @@
         "Counter Hazards: Tonfa: Watch the windup animation, dodge diagonally behind Storm Trooper, and punish recovery."
       ],
       "proTip": "Use Buster Sword Battle Stance + Perfect Guard on telegraphed hits to build Proficiency while dealing heavy counter damage."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 3 NPC unlock (talk to Shinra Captain in Loveless Ave before Ch. 7 PoNR). Best mission for farming Buster Sword Perfect Guard (31.66%) against gunfire."
   },
   {
     "id": "M1-2-2",
@@ -2527,7 +2530,8 @@
         "Counter Hazards: Poison Gaze: Watch the windup animation, dodge diagonally behind Fly Eye, and punish recovery."
       ],
       "proTip": "Fly Eye carries Ether as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 4 NPC unlock (talk to man in Sector 8 Fountain before Ch. 7 PoNR). Starts the M2-1-x chain."
   },
   {
     "id": "M2-1-2",
@@ -2611,7 +2615,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with Fly Eye or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Fly Eye carries Ether as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 4 NPC unlock (talk to girl in Sector 8 Fountain before Ch. 7 PoNR)."
   },
   {
     "id": "M2-1-3",
@@ -2695,7 +2700,8 @@
         "Counter Hazards: Thunder: Watch the windup animation, dodge diagonally behind Raijincho, and punish recovery."
       ],
       "proTip": "Raijincho carries Thunder as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 4 NPC unlock (talk to girl in Sector 5 Slums Market before Ch. 7 PoNR)."
   },
   {
     "id": "M2-1-4",
@@ -2768,7 +2774,8 @@
         "Counter Hazards: Thunder: Watch the windup animation, dodge diagonally behind Raijincho, and punish recovery."
       ],
       "proTip": "Raijincho carries Thunder as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 4 NPC unlock (talk to girl near Sector 5 Slums entrance after retrieving wallet, before Ch. 7 PoNR)."
   },
   {
     "id": "M2-1-5",
@@ -2850,7 +2857,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with Trap or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Trap carries MP Mako Stone as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 5 NPC unlock (talk to Shinra Trooper in Shinra Bldg Exhibit Room before Ch. 7 PoNR)."
   },
   {
     "id": "M2-1-6",
@@ -2940,7 +2948,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with Trap or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Trap carries MP Mako Stone as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 6 NPC unlock (talk to Researcher in Shinra Bldg Exhibit Room before Ch. 7 PoNR)."
   },
   {
     "id": "M2-2-1",
@@ -3422,7 +3431,8 @@
         "Counter Hazards: Bad Odor: Watch the windup animation, dodge diagonally behind Diceratops, and punish recovery."
       ],
       "proTip": "Bonus Magic Pot spawns in random encounters here! Don't kill it — perform its 4 requested skills/spells to earn rare rewards."
-    }
+    },
+    "routeNotes": "Contains an optional Magic Pot random encounter (Fira -> Blizzara -> Thundara -> Gravity) if you want an extra Magic Pot kill."
   },
   {
     "id": "M2-3-1",
@@ -4047,7 +4057,8 @@
         "Counter Hazards: Gastric Juice: Watch the windup animation, dodge diagonally behind Land Malboro, and punish recovery."
       ],
       "proTip": "Equip Mog's Amulet (Sector 7 Shop, M4-4-3) to guarantee Land Malboro's Rare Drop: Tarot Cards."
-    }
+    },
+    "routeNotes": "Check the eastern side path chest before defeating the boss to unlock Junon Souvenirs shop (sells Cactuar/Tonberry/Chocobo/Moogle DMW boost Materia)."
   },
   {
     "id": "M2-4-2",
@@ -4319,7 +4330,8 @@
         "Counter Hazards: Comet 2: Watch the windup animation, dodge diagonally behind Jabberwock, and punish recovery."
       ],
       "proTip": "Jabberwock carries Fat Chocobo Feather as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "Early/mid Fat Chocobo Feather (+10% HP) farm: steal/rare drop from Jabberwock with Mog's Amulet + Brigand's Gloves."
   },
   {
     "id": "M2-4-5",
@@ -5309,7 +5321,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with G Avenger or any healer/support unit) to stop crossfire."
       ],
       "proTip": "G Avenger carries Ether as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "HIDDEN UNLOCK: Head to the far northeast/east side alcove and defeat the optional Kactuar enemy to unlock the M10-1-x Cactuar mission branch!"
   },
   {
     "id": "M3-1-4",
@@ -8783,7 +8796,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with Crescent Unit Primus or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Crescent Unit Primus carries Fira Blade as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "Clearing M4-2-6 unlocks Wutai Secret Shop (sells elemental blades, status Materia, and useful mid-game accessories)."
   },
   {
     "id": "M4-3-1",
@@ -8870,7 +8884,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with Crescent Unit Novus or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Crescent Unit Novus carries Fire Blade as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 4–7 Wutai Spy #1 unlock: speak to SOLDIER in Loveless Ave, then expose Spy #1 in Loveless Ave (requires talking 3 times)."
   },
   {
     "id": "M4-3-2",
@@ -9544,7 +9559,7 @@
     "objectiveParty": "2x Vajradhara Karura",
     "prerequisiteMissionIds": [],
     "unlockType": "progression",
-    "routeNotes": "Sector 7 Shop chest sits on the side path before the final Wutai ambush room—sweep every branch before clearing the target.",
+    "routeNotes": "Sector 7 Shop chest sits on the side path before the final Wutai ambush room—sweep every branch before clearing the target (sells Mog's Amulet & Brigand's Gloves!).",
     "bossGuide": {
       "targetName": "Vajradhara Karura",
       "targetEnemyIds": [
@@ -10843,7 +10858,8 @@
         "Use High Jump or Assault Twister+ into his back until he falls."
       ],
       "proTip": "Never mash into his front guard — one dash behind him turns Defense of Lust into a free damage window."
-    }
+    },
+    "routeNotes": "Early-mid EXP/SP/Gil hotspot: Angeal Penance awards 4,711 EXP, 4,000 Gil, and 3,000 SP per quick clear."
   },
   {
     "id": "M5-2-1",
@@ -12580,7 +12596,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with Trap or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Trap carries MP Mako Stone as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "HIDDEN UNLOCK: Explore the eastern cavern alcove before clearing the boss and defeat the hidden Tonberry to unlock the M10-2-x Tonberry mission branch!"
   },
   {
     "id": "M6-1-6",
@@ -12720,7 +12737,7 @@
     "objectiveParty": "2x Bat Eye",
     "prerequisiteMissionIds": [],
     "unlockType": "npc",
-    "routeNotes": "Talk to the City Planning Director in the Shinra Building Entrance Hall (Ch. 4+) to unlock M6-2-1; clearing it unlocks Sector 8 Materia Shop.",
+    "routeNotes": "MISSABLE Ch. 4–7 NPC unlock: talk to the City Planning Director in Shinra Building Entrance Hall before Ch. 7 PoNR; clearing it unlocks Sector 8 Materia Shop.",
     "bossGuide": {
       "targetName": "Bat Eye",
       "targetEnemyIds": [
@@ -15454,7 +15471,8 @@
         "Counter Hazards: Gyro Tail: Watch the windup animation, dodge diagonally behind Humbaba, and punish recovery."
       ],
       "proTip": "Humbaba carries Fat Chocobo Feather as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "Great Fat Chocobo Feather (+10% HP) farm: Humbaba boss yields up to 5 Fat Chocobo Feathers per clear with Mog's Amulet + Mug (bring Phoenix Down for final counter!)."
   },
   {
     "id": "M7-1-1",
@@ -15537,7 +15555,8 @@
         "Counter Hazards: AB Cannon: Watch the windup animation, dodge diagonally behind Heli Gunner, and punish recovery."
       ],
       "proTip": "Use Buster Sword Battle Stance + Perfect Guard on telegraphed hits to build Proficiency while dealing heavy counter damage."
-    }
+    },
+    "routeNotes": "MISSABLE Ch. 5–7 NPC unlock: talk to the Shinra 3rd Class SOLDIER in Briefing Room before Ch. 7 PoNR to unlock the entire M7-1-x chain."
   },
   {
     "id": "M7-1-2",
@@ -17942,7 +17961,7 @@
     "objectiveParty": "1x Tarantula",
     "prerequisiteMissionIds": [],
     "unlockType": "progression",
-    "routeNotes": "In the labyrinthine Wasteland map, hug the outer perimeter alcoves to find the chest containing Bone Village Outlet before killing the boss.",
+    "routeNotes": "In the labyrinthine Wasteland map, hug the outer perimeter (northwest alcove) to find the chest containing Bone Village Outlet before killing the boss.",
     "bossGuide": {
       "targetName": "Tarantula",
       "targetEnemyIds": [
@@ -18943,7 +18962,8 @@
         "Break Hellfire's gauge to earn a free stagger window and claim the Ifrit DMW unlock."
       ],
       "proTip": "Clearing M8-1-1 unlocks the Ifrit Materia for your DMW roster — an easy early Ch. 2/3 grab."
-    }
+    },
+    "routeNotes": "Clear reward unlocks Ifrit DMW Summon (Hellfire). Unlocks after defeating Ifrit in Ch. 1 Wutai."
   },
   {
     "id": "M8-1-2",
@@ -19172,7 +19192,8 @@
         "Drain the Megaflare gauge whenever it appears and finish him for the Bahamut DMW Materia."
       ],
       "proTip": "Clearing M8-1-4 unlocks Bahamut on the DMW, progressing your 100% DMW Genji Armor requirement."
-    }
+    },
+    "routeNotes": "Clear reward unlocks Bahamut DMW Summon (Megaflare). Unlocks after clearing M8-1-3."
   },
   {
     "id": "M8-1-5",
@@ -19331,7 +19352,8 @@
         "Counter Hazards: Ram: Watch the windup animation, dodge diagonally behind Hungry, and punish recovery."
       ],
       "proTip": "Hungry carries Titanium Bangle as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "Clear reward unlocks Odin DMW Summon (Zantetsuken). Watch for Odin's instant-death slash—equip Safety Bit or dodge during wind-up."
   },
   {
     "id": "M8-2-1",
@@ -20497,7 +20519,8 @@
         "Counter Hazards: Fire: Watch the windup animation, dodge diagonally behind Hedgehog Pie, and punish recovery."
       ],
       "proTip": "Use Buster Sword Battle Stance + Perfect Guard on telegraphed hits to build Proficiency while dealing heavy counter damage."
-    }
+    },
+    "routeNotes": "Starts Yuffie's Suspicious Mail chain (Ch. 4+) and awards Chocobo DMW (Chocobo Stomp)."
   },
   {
     "id": "M8-4-2",
@@ -20686,7 +20709,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with Bat Eye or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Bat Eye carries Cure as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "Clear reward unlocks Cait Sith DMW (Courage Boost!)."
   },
   {
     "id": "M8-4-4",
@@ -20737,7 +20761,7 @@
     "objectiveParty": "1x Crazy Saw, 1x G Diver",
     "prerequisiteMissionIds": [],
     "unlockType": "progression",
-    "routeNotes": "Clear reward unlocks the Moogle DMW image, enabling Moogle Power AFK Materia leveling.",
+    "routeNotes": "Clear reward unlocks the Moogle DMW image, enabling Moogle Power AFK Materia leveling in M1-1-1.",
     "bossGuide": {
       "targetName": "Crazy Saw + G Diver",
       "targetEnemyIds": [
@@ -21542,7 +21566,8 @@
         "Focus every hit into the Exaflare gauge during charge phases until Bahamut Fury falls."
       ],
       "proTip": "Clearing M8-5-6 unlocks the Bahamut Fury DMW summon (Exaflare)."
-    }
+    },
+    "routeNotes": "Check the northwest chest/clear path in Yuffie's final Treasure Info mission to unlock Bahamut Fury DMW (Exaflare)."
   },
   {
     "id": "M8-6-1",
@@ -22142,7 +22167,8 @@
         "Multi-Target Priority: Focus down one target at a time (starting with G Purgatorio or any healer/support unit) to stop crossfire."
       ],
       "proTip": "Equip Mog's Amulet (Sector 7 Shop, M4-4-3) to guarantee G Purgatorio's Rare Drop: Mythril."
-    }
+    },
+    "routeNotes": "Clearing M8-6-6 unlocks the entire M9-x-x Great Cavern of Wonders endgame branch!"
   },
   {
     "id": "M9-1-1",
@@ -25114,7 +25140,7 @@
     "objectiveParty": "3x Imp, 2x King Sahagin",
     "prerequisiteMissionIds": [],
     "unlockType": "progression",
-    "routeNotes": "Hug the left/upper cavern path to loot the chest containing Online Shop Shade (sells Dualcast, Jeweled Ring, Precious Watch, and Genji Helm for 1M Gil).",
+    "routeNotes": "Hug the left/upper cavern path to loot the chest containing Online Shop Shade (sells Dualcast, Jeweled Ring, Precious Watch, Apocalypse DMW, and Genji Helm for 1M Gil).",
     "bossGuide": {
       "targetName": "Imp + King Sahagin",
       "targetEnemyIds": [
@@ -25607,7 +25633,8 @@
         "Counter Hazards: 5-Gallon Can: Watch the windup animation, dodge diagonally behind Holy Tonberry, and punish recovery."
       ],
       "proTip": "Holy Tonberry carries Gold Rolling Pin as a Rare Steal — weave a Mug (w/ Brigand's Gloves + Mog's Amulet) before landing the killing blow."
-    }
+    },
+    "routeNotes": "Loot chest for Ziedrich (+100 ATK/VIT/MAG/SPR, halves all elements!) and Mug Holy Tonberry for Gold Rolling Pin (50,000 Gil each)."
   },
   {
     "id": "M9-6-3",
@@ -25974,7 +26001,7 @@
     "objectiveParty": "1x Minerva",
     "prerequisiteMissionIds": [],
     "unlockType": "progression",
-    "routeNotes": "Superboss Arena: single direct fight against Minerva (20,000,000 HP). Pop Phoenix Down + Wall, Mug once for 99x Phoenix Downs, and loop Costly Punch.",
+    "routeNotes": "Superboss Arena: single direct fight against Minerva (20,000,000 HP). Pop Phoenix Down + Wall, Mug once for 99x Phoenix Downs, and loop Buster Sword Stance High Jump / Aerial Drain / Gil Toss (or Costly Punch).",
     "bossGuide": {
       "targetName": "Minerva",
       "targetEnemyIds": [
@@ -26268,7 +26295,8 @@
         "Heal immediately after any 10,000 Needles hit and finish it to earn the Cactus Thorn (Cactuar DMW)."
       ],
       "proTip": "Completing M10-1-3 awards Cactus Thorn, unlocking Cactuar on your DMW!"
-    }
+    },
+    "routeNotes": "Unlocked by defeating the hidden Kactuar in M3-1-3. Clearing M10-1-3 unlocks Cactuar DMW (1,000 Needles)."
   },
   {
     "id": "M10-2-1",
@@ -26469,7 +26497,7 @@
     "objectiveParty": "1x Master Tonberry (plus optional Magic Pot)",
     "prerequisiteMissionIds": [],
     "unlockType": "progression",
-    "routeNotes": "Equip Jump, Fira, Gravity, and Assault Twister before entering. Trigger random battles until Magic Pot appears, obey its 4 requests for the Magic Pot DMW, then clear Master Tonberry for Tonberry's Knife.",
+    "routeNotes": "Unlocked by defeating the hidden Tonberry in M6-1-5. Equip Jump, Fira, Gravity, and Assault Twister before entering. Trigger random battles until Magic Pot appears, obey its 4 requests for the Magic Pot DMW, then clear Master Tonberry for Tonberry DMW.",
     "bossGuide": {
       "targetName": "Master Tonberry",
       "targetEnemyIds": [

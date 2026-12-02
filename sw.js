@@ -1,4 +1,4 @@
-const CACHE_NAME = 'game-wiki-hub-v4-3-0';
+const CACHE_NAME = 'game-wiki-hub-v4-4-0';
 const STATIC_ASSETS = [
   './',
   './index.html',

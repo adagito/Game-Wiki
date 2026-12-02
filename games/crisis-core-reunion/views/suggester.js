@@ -1,4 +1,5 @@
-import { escapeHtml, formatNum } from '../../../core/ui.js';
+import { escapeHtml, formatNum, showToast } from '../../../core/ui.js';
+import { promptChapterAdvance } from './dashboard.js';
 
 export function renderSuggesterView(container, ctx) {
   const zack = ctx.getZackState();
@@ -134,10 +135,24 @@ export function renderSuggesterView(container, ctx) {
       renderBody();
     });
     container.querySelector('#sel-ch').addEventListener('change', (e) => {
-      chapter = Number(e.target.value);
-      ctx.storage.set('zackChapter', chapter);
-      window.dispatchEvent(new CustomEvent('wiki:zack-updated'));
-      renderBody();
+      const nextCh = Number(e.target.value) || 1;
+      const prevCh = chapter;
+      promptChapterAdvance({
+        ctx,
+        fromChapter: prevCh,
+        toChapter: nextCh,
+        onConfirm: () => {
+          chapter = nextCh;
+          ctx.storage.set('zackChapter', chapter);
+          window.dispatchEvent(new CustomEvent('wiki:zack-updated'));
+          showToast(`Advanced to Chapter ${chapter}`);
+          renderBody();
+        },
+        onCancel: () => {
+          e.target.value = String(prevCh);
+          renderBody();
+        }
+      });
     });
     container.querySelectorAll('#bracket-tabs .chip').forEach((btn) => {
       btn.addEventListener('click', () => {

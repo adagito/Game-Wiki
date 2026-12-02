@@ -1,5 +1,11 @@
 import { escapeHtml, formatNum, icon, showToast } from './ui.js';
-import { makeGameStorage, exportAllWikiData, importAllWikiData } from './storage.js';
+import {
+  makeGameStorage,
+  exportAllWikiData,
+  importAllWikiData,
+  exportSyncCode,
+  importSyncCode
+} from './storage.js';
 
 function evaluateReadiness(mission, zackLevel) {
   const rec = mission?.hardModeBenchmarks?.recommendedLevel || 1;
@@ -476,6 +482,7 @@ export async function renderHub({ container, registry, router, versionInfo, onSy
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <span class="pill pill-mako mono">v${escapeHtml(versionInfo?.version || '1.0.0')}</span>
         <button class="btn btn-primary btn-sm" id="hub-sync-btn">${icon('refresh', 14)}<span>Check GitHub Updates</span></button>
+        <button class="btn btn-sm" id="hub-sync-code-btn">${icon('copy', 14)}<span>Sync Code (PC ↔ Phone)</span></button>
         <button class="btn btn-sm" id="hub-export-btn">${icon('download', 14)}<span>Backup Saves</span></button>
         <label class="btn btn-sm" style="cursor:pointer;">
           ${icon('upload', 14)}
@@ -523,7 +530,7 @@ export async function renderHub({ container, registry, router, versionInfo, onSy
         </div>
         <p class="small muted" style="margin:0 0 8px;">${escapeHtml(versionInfo?.notes || 'Latest static compendium build.')}</p>
         <div class="sub-panel small">
-          <strong>Local Save Health:</strong> <span class="mono">${storageTel.wikiKeys}</span> saved keys (<span class="mono">${storageTel.kb} KB</span> in browser <code>localStorage</code>). Use <strong>Backup Saves</strong> above to export JSON anytime.
+          <strong>Local Save Health:</strong> <span class="mono">${storageTel.wikiKeys}</span> saved keys (<span class="mono">${storageTel.kb} KB</span> in browser <code>localStorage</code>). Use <strong>Sync Code</strong> or <strong>Backup Saves</strong> above anytime.
         </div>
       </section>
 
@@ -558,6 +565,70 @@ export async function renderHub({ container, registry, router, versionInfo, onSy
   });
 
   container.querySelector('#hub-sync-btn')?.addEventListener('click', onSyncUpdates);
+
+  container.querySelector('#hub-sync-code-btn')?.addEventListener('click', () => {
+    const existing = document.getElementById('sync-code-modal');
+    if (existing) existing.remove();
+    const currentCode = exportSyncCode();
+    const overlay = document.createElement('div');
+    overlay.id = 'sync-code-modal';
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="wiki-dialog-card" role="dialog" aria-modal="true" aria-label="PC to Phone Sync Code">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <div>
+            <div class="brand-sub">Zero-Backend Transfer</div>
+            <h2 style="margin:2px 0 0;">Quick Sync Code (PC ↔ Phone)</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="sync-close">${icon('x', 15)}</button>
+        </div>
+        <p class="small muted" style="margin:0 0 12px;">Copy your save code below and send it to another device (Discord/Notes/AirDrop), then paste it into the Import box to restore all checklists, missions, DMW memories, and builds instantly.</p>
+
+        <div class="sub-panel" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong class="small">Your Current Save Code (${currentCode.length.toLocaleString()} chars)</strong>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-copy-sync">${icon('copy', 13)} Copy Code</button>
+          </div>
+          <textarea class="sync-textarea" id="sync-out-code" readonly>${escapeHtml(currentCode)}</textarea>
+        </div>
+
+        <div class="sub-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong class="small">Import Save Code from Another Device</strong>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-apply-sync">${icon('upload', 13)} Apply Code</button>
+          </div>
+          <textarea class="sync-textarea" id="sync-in-code" placeholder="Paste a WIKI1:... sync code here..."></textarea>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay || e.target.closest('#sync-close')) close();
+    });
+    overlay.querySelector('#btn-copy-sync')?.addEventListener('click', async () => {
+      const ta = overlay.querySelector('#sync-out-code');
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        showToast('Sync Code copied to clipboard!');
+      } catch {
+        ta.select();
+        document.execCommand('copy');
+        showToast('Sync Code copied!');
+      }
+    });
+    overlay.querySelector('#btn-apply-sync')?.addEventListener('click', () => {
+      const code = overlay.querySelector('#sync-in-code')?.value || '';
+      try {
+        const count = importSyncCode(code);
+        close();
+        showToast(`Restored ${count} saved entries from Sync Code!`);
+        renderHub({ container, registry, router, versionInfo, onSyncUpdates });
+      } catch (err) {
+        showToast(`Invalid Sync Code: ${err.message}`, 'danger');
+      }
+    });
+  });
 
   container.querySelector('#hub-export-btn')?.addEventListener('click', () => {
     const dump = exportAllWikiData();

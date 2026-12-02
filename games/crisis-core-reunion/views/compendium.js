@@ -1,4 +1,4 @@
-import { escapeHtml, formatNum, showToast } from '../../../core/ui.js';
+import { escapeHtml, formatNum, getSpoilerFree, icon, showToast } from '../../../core/ui.js';
 
 const COMP_TABS = {
   trophies: '51 Trophies',
@@ -335,17 +335,94 @@ export function renderCompendiumView(container, ctx, selectedSection = null) {
     } else if (activeTab === 'dmw') {
       const pct = dmwImages.length ? Math.round((dmwCount / dmwImages.length) * 100) : 0;
       const groups = ['Character', 'Summon', 'Chocobo Mode'];
+      const dmwMemories = ctx.storage.get('dmwMemories', {});
+      const zack = ctx.getZackState();
+      const spoilerFree = getSpoilerFree();
+
+      const getCharPct = (d) => {
+        if (!d.memories || !d.memories.length) return dmwDone[d.id] ? 100 : 0;
+        const arr = Array.isArray(dmwMemories[d.id]) ? dmwMemories[d.id] : [];
+        if (dmwDone[d.id] && arr.filter(Boolean).length === 0) return 100;
+        const seen = d.memories.filter((_, idx) => arr[idx]).length;
+        if (seen === 0) return 0;
+        if (d.memories.length === 2) {
+          return seen === 1 ? 55 : 100;
+        }
+        const steps = [0, 25, 40, 55, 70, 85, 100];
+        return steps[Math.min(steps.length - 1, seen)];
+      };
+
+      // Build Smart AFK Loadout Recommendation for M1-1-1
+      const incompleteChars = dmwImages.filter((d) => d.group === 'Character' && !dmwDone[d.id]);
+      const incompleteSummons = dmwImages.filter((d) => d.group !== 'Character' && !dmwDone[d.id]);
+      const afkSlots = [];
+      if (incompleteChars.length) {
+        const genesisLeft = incompleteChars.find((c) => c.id === 'dmw_genesis');
+        const othersLeft = incompleteChars.filter((c) => c.id !== 'dmw_genesis');
+        if (genesisLeft && othersLeft.length === 0) {
+          afkSlots.push(
+            { label: '4× Apocalypse (Mastered)', itemId: 'item_apocalypse', note: 'Online Shop Shade (M9-5-4)' },
+            { label: '2× Lucky Stars (Mastered)', itemId: 'item_lucky_stars', note: 'Keeps Emotion Gauge at Heavenly!' }
+          );
+        } else {
+          const focus = incompleteChars.slice(0, 2);
+          const perChar = focus.length === 1 ? 4 : 2;
+          for (const ch of focus) {
+            const matObj = ch.boostMateriaId ? ctx.indexes.itemById.get(ch.boostMateriaId) : null;
+            afkSlots.push({
+              label: `${perChar}× ${matObj?.name || ch.limitBreak}`,
+              itemId: ch.boostMateriaId,
+              note: `${ch.name} (${getCharPct(ch)}%)`
+            });
+          }
+          afkSlots.push({
+            label: '2× Lucky Stars (Cissnei)',
+            itemId: 'item_lucky_stars',
+            note: 'Boosts Heavenly Emotion (4× flashback rate)'
+          });
+        }
+      } else if (incompleteSummons.length) {
+        for (const sm of incompleteSummons.slice(0, 4)) {
+          const matObj = sm.boostMateriaId ? ctx.indexes.itemById.get(sm.boostMateriaId) : null;
+          afkSlots.push({
+            label: `1–2× ${matObj?.name || sm.limitBreak}`,
+            itemId: sm.boostMateriaId,
+            note: `${sm.name} (trigger once → instant 100%!)`
+          });
+        }
+      }
 
       body.innerHTML = `
         <div class="card card-glow" style="margin-bottom:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong>DMW 18-Image Roster (100% DMW → Genji Armor)</strong>
-            <span class="mono pill pill-mako">${dmwCount}/${dmwImages.length} (${pct}%)</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <strong>DMW 18-Image Roster (100% All 18 → Genji Armor & DMW Master)</strong>
+            <span class="mono pill pill-mako">${dmwCount}/${dmwImages.length} Complete (${pct}%)</span>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          <div class="alert alert-warn" style="margin-top:10px;">
-            <strong>Phoenix (Rebirth Flame)</strong> in Chapter 8 Nibelheim (Water Tower Seven Wonder) is the <strong>ONLY missable DMW image</strong>. Trigger Summons/Chocobo Modes once for instant 100%; view all 6 memories per Character via M1-1-1 AFK + boost Materia.
+          <div class="alert alert-warn small" style="margin-top:10px;">
+            <strong>Phoenix (Rebirth Flame)</strong> in Chapter 8 Nibelheim (Water Tower Wonder #1) is the <strong>ONLY missable DMW image</strong>. Remove <strong>Cursed Ring / Heike Soul</strong> (Curse freezes reels!) and remember skipping cutscenes still counts toward 100%!
           </div>
+          ${
+            afkSlots.length
+              ? `
+            <div class="sub-panel" style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong class="small" style="color:var(--accent);">Recommended AFK Farming Loadout for <a href="#/game/${escapeHtml(slug)}/missions/M1-1-1">M1-1-1</a></strong>
+                <span class="pill pill-cyan small">Equip Faerie Ring (Auto-Regen) · No Curse</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${afkSlots
+                  .map((s) =>
+                    s.itemId && ctx.indexes.itemById.has(s.itemId)
+                      ? `<a class="pill pill-link pill-mako" href="#/game/${escapeHtml(slug)}/items/${encodeURIComponent(s.itemId)}" title="${escapeHtml(s.note)}">${escapeHtml(s.label)} <span class="muted">· ${escapeHtml(s.note)}</span></a>`
+                      : `<span class="pill pill-mako">${escapeHtml(s.label)} · ${escapeHtml(s.note)}</span>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `
+              : '<div class="alert alert-mako small" style="margin-top:10px;">All 18 DMW entries are at 100%! Claim your <strong>Genji Armor</strong> and <strong>DMW Master</strong> trophy.</div>'
+          }
         </div>
 
         ${groups
@@ -359,19 +436,72 @@ export function renderCompendiumView(container, ctx, selectedSection = null) {
                   .map((d) => {
                     const checked = Boolean(dmwDone[d.id]);
                     const mat = d.boostMateriaId ? ctx.indexes.itemById.get(d.boostMateriaId) : null;
+                    const charPct = getCharPct(d);
+                    const mems = d.memories || [];
+                    const memState = Array.isArray(dmwMemories[d.id])
+                      ? dmwMemories[d.id]
+                      : checked
+                        ? mems.map(() => true)
+                        : [];
+                    const isSpoiler = spoilerFree && d.unlockChapter && d.unlockChapter > zack.chapter;
                     return `
-                    <div class="card" style="background:var(--bg-secondary);">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-                          <input type="checkbox" data-dmw-chk="${escapeHtml(d.id)}" ${checked ? 'checked' : ''} />
-                          <strong>${escapeHtml(d.name)}</strong>
-                        </label>
-                        ${d.missable ? '<span class="pill pill-danger">MISSABLE</span>' : `<span class="pill pill-cyan">${escapeHtml(d.limitBreak)}</span>`}
-                      </div>
-                      <div class="small muted" style="margin-bottom:6px;">${escapeHtml(d.unlockCondition)}</div>
-                      <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                        ${d.missionId ? `<a class="pill pill-link pill-mako mono" href="#/game/${escapeHtml(slug)}/missions/${encodeURIComponent(d.missionId)}">${escapeHtml(d.missionId)}</a>` : ''}
-                        ${mat ? `<a class="pill pill-link pill-cyan" href="#/game/${escapeHtml(slug)}/items/${encodeURIComponent(mat.id)}">Boost: ${escapeHtml(mat.name)}</a>` : ''}
+                    <div class="card ${isSpoiler ? 'spoiler-guard' : ''}" style="background:var(--bg-secondary);">
+                      ${
+                        isSpoiler
+                          ? `<div class="spoiler-badge-overlay" data-reveal-spoiler="1">
+                              <span class="pill pill-warn">${icon('eye-off', 13)} Ch. ${d.unlockChapter} DMW Spoiler</span>
+                              <span class="small muted">Tap to reveal</span>
+                            </div>`
+                          : ''
+                      }
+                      <div class="${isSpoiler ? 'spoiler-inner' : ''}">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="checkbox" data-dmw-chk="${escapeHtml(d.id)}" ${checked ? 'checked' : ''} />
+                            <strong>${escapeHtml(d.name)}</strong>
+                          </label>
+                          ${
+                            mems.length
+                              ? `<span class="pill ${charPct === 100 ? 'pill-mako' : 'pill-cyan'} mono">${charPct}%</span>`
+                              : d.missable
+                                ? '<span class="pill pill-danger">MISSABLE</span>'
+                                : `<span class="pill pill-cyan">${escapeHtml(d.limitBreak)}</span>`
+                          }
+                        </div>
+                        ${
+                          mems.length
+                            ? `<div class="progress-track" style="height:5px;margin:4px 0 6px;"><div class="progress-fill" style="width:${charPct}%"></div></div>`
+                            : ''
+                        }
+                        <div class="small muted" style="margin-bottom:6px;">${escapeHtml(d.unlockCondition)}</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                          <span class="pill">${escapeHtml(d.limitBreak)}</span>
+                          ${d.missionId ? `<a class="pill pill-link pill-mako mono" href="#/game/${escapeHtml(slug)}/missions/${encodeURIComponent(d.missionId)}">${escapeHtml(d.missionId)}</a>` : ''}
+                          ${mat ? `<a class="pill pill-link pill-cyan" href="#/game/${escapeHtml(slug)}/items/${encodeURIComponent(mat.id)}">Boost: ${escapeHtml(mat.name)}</a>` : ''}
+                        </div>
+                        ${
+                          mems.length
+                            ? `
+                          <details style="margin-top:8px;">
+                            <summary class="small" style="cursor:pointer;color:var(--accent);font-weight:600;">
+                              Memories (${mems.filter((_, i) => memState[i]).length}/${mems.length} seen)
+                            </summary>
+                            <div class="dmw-mem-list">
+                              ${mems
+                                .map(
+                                  (mText, mIdx) => `
+                                  <label class="dmw-mem-item">
+                                    <input type="checkbox" data-dmw-mem="${escapeHtml(d.id)}" data-mem-idx="${mIdx}" ${memState[mIdx] ? 'checked' : ''} />
+                                    <span>${escapeHtml(mText)}</span>
+                                  </label>
+                                `
+                                )
+                                .join('')}
+                            </div>
+                          </details>
+                        `
+                            : ''
+                        }
                       </div>
                     </div>
                   `;
@@ -384,12 +514,51 @@ export function renderCompendiumView(container, ctx, selectedSection = null) {
           .join('')}
       `;
 
+      body.querySelectorAll('[data-reveal-spoiler]').forEach((ov) => {
+        ov.addEventListener('click', () => {
+          ov.closest('.spoiler-guard')?.classList.add('spoiler-revealed');
+        });
+      });
+
       body.querySelectorAll('[data-dmw-chk]').forEach((el) => {
         el.addEventListener('change', () => {
+          const id = el.dataset.dmwChk;
           const cur = ctx.storage.get('dmwDone', {});
-          cur[el.dataset.dmwChk] = el.checked;
+          cur[id] = el.checked;
           ctx.storage.set('dmwDone', cur);
+          const dObj = dmwImages.find((d) => d.id === id);
+          if (dObj?.memories?.length) {
+            const memCur = ctx.storage.get('dmwMemories', {});
+            memCur[id] = dObj.memories.map(() => el.checked);
+            ctx.storage.set('dmwMemories', memCur);
+          }
           showToast('DMW tracker saved');
+          render();
+        });
+      });
+
+      body.querySelectorAll('[data-dmw-mem]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const id = el.dataset.dmwMem;
+          const idx = Number(el.dataset.memIdx);
+          const dObj = dmwImages.find((d) => d.id === id);
+          if (!dObj?.memories?.length) return;
+          const memCur = ctx.storage.get('dmwMemories', {});
+          const prev = Array.isArray(memCur[id])
+            ? [...memCur[id]]
+            : dmwDone[id]
+              ? dObj.memories.map(() => true)
+              : dObj.memories.map(() => false);
+          while (prev.length < dObj.memories.length) prev.push(false);
+          prev[idx] = el.checked;
+          memCur[id] = prev;
+          ctx.storage.set('dmwMemories', memCur);
+
+          const allSeen = prev.every(Boolean);
+          const doneCur = ctx.storage.get('dmwDone', {});
+          doneCur[id] = allSeen;
+          ctx.storage.set('dmwDone', doneCur);
+          showToast(`${dObj.name} DMW memory updated`);
           render();
         });
       });

@@ -378,24 +378,23 @@
   ],
   "dmwImages": [
     {
-      "id": "dmw_zack",
-      "name": "Zack",
-      "group": "Character",
-      "limitBreak": "Chain Slash",
-      "unlockCondition": "Story (Default)",
-      "missionId": null,
-      "missable": false,
-      "boostMateriaId": null
-    },
-    {
       "id": "dmw_sephiroth",
       "name": "Sephiroth",
       "group": "Character",
       "limitBreak": "Octaslash",
       "unlockCondition": "Story (Chapter 1)",
+      "unlockChapter": 1,
       "missionId": null,
       "missable": false,
-      "boostMateriaId": "item_octaslash"
+      "boostMateriaId": "item_octaslash",
+      "memories": [
+        "Scene 1: Shinra VR Training Room — 'Let's see how good you are.'",
+        "Scene 2: Briefing on Genesis & Angeal desertion",
+        "Scene 3: Modeoheim / Nibelheim mission departure",
+        "Scene 4: Mt. Nibel bridge & Genesis confrontation",
+        "Scene 5: Shinra Manor basement research",
+        "Scene 6: Nibelheim Reactor — 'Out of my way!'"
+      ]
     },
     {
       "id": "dmw_angeal",
@@ -403,9 +402,18 @@
       "group": "Character",
       "limitBreak": "Rush Assault",
       "unlockCondition": "Story (Chapter 1)",
+      "unlockChapter": 1,
       "missionId": null,
       "missable": false,
-      "boostMateriaId": "item_rush_assault"
+      "boostMateriaId": "item_rush_assault",
+      "memories": [
+        "Scene 1: 'Embrace your dreams... and whatever happens, protect your honor as SOLDIER.'",
+        "Scene 2: Wutai Fort Tamblin — 'Use brings about wear, tear, and rust.'",
+        "Scene 3: Banora Orchard — Dumbapple heritage",
+        "Scene 4: Mako Reactor #5 — 'Angels dream of one thing: to be human.'",
+        "Scene 5: Shinra HQ rooftops — protecting Zack",
+        "Scene 6: Modeoheim final duel — passing on the Buster Sword"
+      ]
     },
     {
       "id": "dmw_tseng",
@@ -413,9 +421,18 @@
       "group": "Character",
       "limitBreak": "Air Strike",
       "unlockCondition": "Story (Chapter 2)",
+      "unlockChapter": 2,
       "missionId": null,
       "missable": false,
-      "boostMateriaId": "item_air_strike"
+      "boostMateriaId": "item_air_strike",
+      "memories": [
+        "Scene 1: Banora helicopter briefing",
+        "Scene 2: Investigating Banora Village with Zack",
+        "Scene 3: Modeoheim extraction & cold-weather banter",
+        "Scene 4: Keeping watch over Aerith in Sector 5",
+        "Scene 5: Nibelheim helicopter arrival",
+        "Scene 6: Reading Aerith's 89 letters — mobilizing the Turks to save Zack"
+      ]
     },
     {
       "id": "dmw_cloud",
@@ -423,9 +440,18 @@
       "group": "Character",
       "limitBreak": "Meteor Shots",
       "unlockCondition": "Story (Chapter 4)",
+      "unlockChapter": 4,
       "missionId": null,
       "missable": false,
-      "boostMateriaId": "item_meteor_shots"
+      "boostMateriaId": "item_meteor_shots",
+      "memories": [
+        "Scene 1: Modeoheim trek — 'I'm Cloud, from Nibelheim!'",
+        "Scene 2: Comparing hometowns (Gongaga & Nibelheim)",
+        "Scene 3: Junon elevator & backwoods camaraderie",
+        "Scene 4: Protecting Tifa & arriving in Nibelheim",
+        "Scene 5: Standing up to Sephiroth at Nibelheim Reactor",
+        "Scene 6: Truck ride to Midgar — 'We're friends, right?'"
+      ]
     },
     {
       "id": "dmw_aerith",
@@ -433,9 +459,18 @@
       "group": "Character",
       "limitBreak": "Healing Wave",
       "unlockCondition": "Story (Chapter 4)",
+      "unlockChapter": 4,
       "missionId": null,
       "missable": false,
-      "boostMateriaId": "item_healing_wave"
+      "boostMateriaId": "item_healing_wave",
+      "memories": [
+        "Scene 1: Falling into the Sector 5 Church flowerbed",
+        "Scene 2: Sector 5 Market stroll & buying the pink ribbon",
+        "Scene 3: 'One date, then!' — Sector 5 Park",
+        "Scene 4: Building the Flower Wagon together",
+        "Scene 5: Twenty-three tiny wishes on a piece of paper",
+        "Scene 6: Saying goodbye before Nibelheim — 'I'll be right back!'"
+      ]
     },
     {
       "id": "dmw_cissnei",
@@ -443,9 +478,33 @@
       "group": "Character",
       "limitBreak": "Lucky Stars",
       "unlockCondition": "Story (Chapter 5)",
+      "unlockChapter": 5,
       "missionId": null,
       "missable": false,
-      "boostMateriaId": "item_lucky_stars"
+      "boostMateriaId": "item_lucky_stars",
+      "memories": [
+        "Scene 1: Meeting in Shinra HQ Sector 8",
+        "Scene 2: Costa del Sol beach ambush & parasol fight",
+        "Scene 3: Junon Perimeter defense briefing",
+        "Scene 4: Lending Zack the motorcycle in Nibelheim",
+        "Scene 5: Gongaga Hills — 'That isn't even my real name'",
+        "Scene 6: Checking on Zack's parents in Gongaga Village"
+      ]
+    },
+    {
+      "id": "dmw_genesis",
+      "name": "Genesis",
+      "group": "Character",
+      "limitBreak": "Apocalypse",
+      "unlockCondition": "Story (Chapter 3) — Only 2 memories needed (10% -> 55% -> 100%). Buy Apocalypse Materia at Online Shop Shade (M9-5-4) and stack 4x Apocalypse + 2x Lucky Stars in M1-1-1!",
+      "unlockChapter": 3,
+      "missionId": "M9-5-4",
+      "missable": false,
+      "boostMateriaId": "item_apocalypse",
+      "memories": [
+        "Scene 1: LOVELESS recital — 'Infinite in mystery is the gift of the Goddess...'",
+        "Scene 2: Banora Apple Orchard — 'When the war of the beasts brings about the world's end...'"
+      ]
     },
     {
       "id": "dmw_ifrit",
@@ -453,6 +512,7 @@
       "group": "Summon",
       "limitBreak": "Hellfire",
       "unlockCondition": "Clear Mission M8-1-1 (Rematch with Ifrit)",
+      "unlockChapter": 1,
       "missionId": "M8-1-1",
       "missable": false,
       "boostMateriaId": "item_hellfire"
@@ -463,6 +523,7 @@
       "group": "Summon",
       "limitBreak": "Megaflare",
       "unlockCondition": "Clear Mission M8-1-4 (Rematch with Bahamut)",
+      "unlockChapter": 2,
       "missionId": "M8-1-4",
       "missable": false,
       "boostMateriaId": "item_megaflare"
@@ -473,6 +534,7 @@
       "group": "Summon",
       "limitBreak": "Zantetsuken",
       "unlockCondition": "Clear Mission M8-1-6 (Mystery Materia)",
+      "unlockChapter": 3,
       "missionId": "M8-1-6",
       "missable": false,
       "boostMateriaId": "item_zantetsuken"
@@ -483,6 +545,7 @@
       "group": "Summon",
       "limitBreak": "Rebirth Flame",
       "unlockCondition": "MISSABLE: Chapter 8 Nibelheim Seven Wonders #1 — inspect the Water Tower after talking to the boy.",
+      "unlockChapter": 8,
       "missionId": null,
       "missable": true,
       "boostMateriaId": "item_rebirth_flame"
@@ -493,6 +556,7 @@
       "group": "Summon",
       "limitBreak": "Exaflare",
       "unlockCondition": "Clear Mission M8-5-6 (Treasure Info 6)",
+      "unlockChapter": 4,
       "missionId": "M8-5-6",
       "missable": false,
       "boostMateriaId": "item_exaflare"
@@ -503,6 +567,7 @@
       "group": "Chocobo Mode",
       "limitBreak": "Chocobo Stomp",
       "unlockCondition": "Clear Mission M8-4-1 (Suspicious Mail 1)",
+      "unlockChapter": 4,
       "missionId": "M8-4-1",
       "missable": false,
       "boostMateriaId": "item_chocobo_stomp"
@@ -513,6 +578,7 @@
       "group": "Chocobo Mode",
       "limitBreak": "1,000 Needles",
       "unlockCondition": "Defeat Cactuar in M3-1-3, then clear M10-1-3 (Cactuar Found?)",
+      "unlockChapter": 5,
       "missionId": "M10-1-3",
       "missable": false,
       "boostMateriaId": "item_1000_needles"
@@ -523,6 +589,7 @@
       "group": "Chocobo Mode",
       "limitBreak": "Murderous Thrust",
       "unlockCondition": "Defeat Tonberry in M6-1-5, then clear M10-2-3 (Master Tonberry)",
+      "unlockChapter": 3,
       "missionId": "M10-2-3",
       "missable": false,
       "boostMateriaId": "item_murderous_thrust"
@@ -533,6 +600,7 @@
       "group": "Chocobo Mode",
       "limitBreak": "Courage Boost!",
       "unlockCondition": "Clear Mission M8-4-3 (Suspicious Mail 3)",
+      "unlockChapter": 4,
       "missionId": "M8-4-3",
       "missable": false,
       "boostMateriaId": "item_courage_boost"
@@ -543,6 +611,7 @@
       "group": "Chocobo Mode",
       "limitBreak": "Moogle Power",
       "unlockCondition": "Clear Mission M8-4-4 (Suspicious Mail 4)",
+      "unlockChapter": 4,
       "missionId": "M8-4-4",
       "missable": false,
       "boostMateriaId": "item_moogle_power"
@@ -553,6 +622,7 @@
       "group": "Chocobo Mode",
       "limitBreak": "Item Mugger",
       "unlockCondition": "Satisfy Magic Pot in M10-2-3 (Jump -> Fira -> Gravity -> Assault Twister)",
+      "unlockChapter": 3,
       "missionId": "M10-2-3",
       "missable": false,
       "boostMateriaId": "item_item_mugger"
@@ -714,9 +784,9 @@
     {
       "id": "miss_ch9_waterfall",
       "chapter": "Chapter 9",
-      "title": "Gongaga Waterfall 7 Chests Mini-Game",
+      "title": "Gongaga Waterfall 10 Chests Mini-Game",
       "category": "Trophy",
-      "detail": "In Gongaga Hills, dodge monsters and open all 7 treasure chests falling down the waterfall before fighting Zack's ambush.",
+      "detail": "In Gongaga Hills after the Genesis cutscene, complete 7 random battles then head toward the exit to trigger the waterfall mini-game. Open all 10 falling chests without touching monsters for Waterfall Chaser.",
       "missionId": null
     },
     {

@@ -69,3 +69,33 @@ export function importAllWikiData(dump) {
   }
   return count;
 }
+
+export function encodeSharePayload(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decodeSharePayload(code) {
+  const clean = String(code || '').trim().replace(/^WIKI1:/i, '');
+  if (!clean) throw new Error('Empty sync code');
+  const b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+  const bin = atob(b64 + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const json = new TextDecoder().decode(bytes);
+  return JSON.parse(json);
+}
+
+export function exportSyncCode() {
+  return `WIKI1:${encodeSharePayload(exportAllWikiData())}`;
+}
+
+export function importSyncCode(code) {
+  const parsed = decodeSharePayload(code);
+  return importAllWikiData(parsed);
+}
+

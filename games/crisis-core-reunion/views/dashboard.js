@@ -1,4 +1,148 @@
-import { escapeHtml, showToast } from '../../../core/ui.js';
+import { escapeHtml, icon, showToast } from '../../../core/ui.js';
+
+export function promptChapterAdvance({ ctx, fromChapter, toChapter, onConfirm, onCancel }) {
+  if (toChapter <= fromChapter || typeof ctx.getChapterPreflightWarnings !== 'function') {
+    onConfirm();
+    return;
+  }
+  const warn = ctx.getChapterPreflightWarnings(fromChapter, toChapter);
+  const totalIssues = warn.missables.length + warn.trophies.length + warn.shops.length + warn.mails.length;
+  if (totalIssues === 0 && !warn.isPoNR) {
+    onConfirm();
+    return;
+  }
+
+  const existing = document.getElementById('preflight-modal');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'preflight-modal';
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="wiki-dialog-card" role="dialog" aria-modal="true" aria-label="Chapter Pre-Flight Check">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+        <div>
+          <div class="brand-sub" style="color:var(--accent-danger);">Chapter ${fromChapter} → Chapter ${toChapter} Pre-Flight Check</div>
+          <h2 style="margin:2px 0 0;display:flex;align-items:center;gap:7px;">${icon('alert-triangle', 19)} ${warn.isPoNR ? 'CRITICAL: Leaving Midgar (Point of No Return!)' : `${totalIssues} Unchecked Missable${totalIssues === 1 ? '' : 's'} Remaining`}</h2>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="pf-close">${icon('x', 15)}</button>
+      </div>
+
+      <div class="alert alert-warn small" style="margin-bottom:12px;">
+        <strong>Save-Slot Reminder:</strong> Crisis Core Reunion has <strong>NO Chapter Select</strong>. Keep a dedicated backup save slot at the start of <strong>Chapter ${fromChapter}</strong> before advancing!
+      </div>
+
+      ${
+        warn.isPoNR
+          ? `<div class="alert alert-danger small" style="margin-bottom:12px;"><strong>Chapter 7 Point of No Return:</strong> Departing Midgar permanently locks all Midgar NPC mission triggers (M1-2-x, M2-1-x, M4-3-x, M6-2-x, M7-1-x), Aerith's 3 Flower Wagons, 6 Wutai Spies, and Fan Club / Reporter mail!</div>`
+          : ''
+      }
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        ${warn.missables
+          .map(
+            (ms) => `
+          <label class="sub-panel small" style="display:flex;gap:8px;cursor:pointer;align-items:flex-start;">
+            <input type="checkbox" data-pf-miss="${escapeHtml(ms.id)}" style="margin-top:3px;" />
+            <div>
+              <strong>${escapeHtml(ms.title)}</strong> <span class="pill pill-warn mono">${escapeHtml(ms.chapter)}</span>
+              <div class="muted">${escapeHtml(ms.detail)}</div>
+            </div>
+          </label>
+        `
+          )
+          .join('')}
+        ${warn.trophies
+          .map(
+            (tr) => `
+          <label class="sub-panel small" style="display:flex;gap:8px;cursor:pointer;align-items:flex-start;">
+            <input type="checkbox" data-pf-tr="${escapeHtml(tr.id)}" style="margin-top:3px;" />
+            <div>
+              <strong>${escapeHtml(tr.name)} (${escapeHtml(tr.grade)})</strong> <span class="pill pill-danger">Missable Trophy</span>
+              <div class="muted">${escapeHtml(tr.howToUnlock)}</div>
+            </div>
+          </label>
+        `
+          )
+          .join('')}
+        ${warn.shops
+          .map(
+            (sh) => `
+          <label class="sub-panel small" style="display:flex;gap:8px;cursor:pointer;align-items:flex-start;">
+            <input type="checkbox" data-pf-shop="${escapeHtml(sh.id)}" style="margin-top:3px;" />
+            <div>
+              <strong>${escapeHtml(sh.name)}</strong> <span class="pill pill-danger">Missable Shop</span>
+              <div class="muted">${escapeHtml(sh.unlockCondition)}</div>
+            </div>
+          </label>
+        `
+          )
+          .join('')}
+        ${warn.mails
+          .map(
+            (ml) => `
+          <label class="sub-panel small" style="display:flex;gap:8px;cursor:pointer;align-items:flex-start;">
+            <input type="checkbox" data-pf-mail="${escapeHtml(ml.id)}" style="margin-top:3px;" />
+            <div>
+              <strong>${escapeHtml(ml.name)} (${ml.mailCount} mails)</strong> <span class="pill pill-cyan">Missable Mail</span>
+              <div class="muted">${escapeHtml(ml.unlockCondition)}</div>
+            </div>
+          </label>
+        `
+          )
+          .join('')}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="pf-stay">Stay on Chapter ${fromChapter}</button>
+        <button type="button" class="btn btn-primary" id="pf-proceed">Advance to Chapter ${toChapter} →</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const cancel = () => {
+    overlay.remove();
+    if (typeof onCancel === 'function') onCancel();
+  };
+
+  overlay.querySelectorAll('[data-pf-miss]').forEach((el) => {
+    el.addEventListener('change', () => {
+      const cur = ctx.storage.get('missablesDone', {});
+      cur[el.dataset.pfMiss] = el.checked;
+      ctx.storage.set('missablesDone', cur);
+    });
+  });
+  overlay.querySelectorAll('[data-pf-tr]').forEach((el) => {
+    el.addEventListener('change', () => {
+      const cur = ctx.storage.get('trophiesDone', {});
+      cur[el.dataset.pfTr] = el.checked;
+      ctx.storage.set('trophiesDone', cur);
+    });
+  });
+  overlay.querySelectorAll('[data-pf-shop]').forEach((el) => {
+    el.addEventListener('change', () => {
+      const cur = ctx.storage.get('unlockedShops', { shop_shinra_shop: true });
+      cur[el.dataset.pfShop] = el.checked;
+      ctx.storage.set('unlockedShops', cur);
+    });
+  });
+  overlay.querySelectorAll('[data-pf-mail]').forEach((el) => {
+    el.addEventListener('change', () => {
+      const cur = ctx.storage.get('mailDone', {});
+      cur[el.dataset.pfMail] = el.checked;
+      ctx.storage.set('mailDone', cur);
+    });
+  });
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay || e.target.closest('#pf-close') || e.target.closest('#pf-stay')) cancel();
+  });
+  overlay.querySelector('#pf-proceed')?.addEventListener('click', () => {
+    overlay.remove();
+    onConfirm();
+  });
+}
 
 export function renderDashboardView(container, ctx) {
   const slug = ctx.meta.slug;
@@ -266,9 +410,23 @@ export function renderDashboardView(container, ctx) {
       render();
     });
     container.querySelector('#dash-ch')?.addEventListener('change', (e) => {
-      ctx.storage.set('zackChapter', Number(e.target.value) || 1);
-      window.dispatchEvent(new CustomEvent('wiki:zack-updated'));
-      render();
+      const nextCh = Number(e.target.value) || 1;
+      const curCh = zack.chapter;
+      promptChapterAdvance({
+        ctx,
+        fromChapter: curCh,
+        toChapter: nextCh,
+        onConfirm: () => {
+          ctx.storage.set('zackChapter', nextCh);
+          window.dispatchEvent(new CustomEvent('wiki:zack-updated'));
+          showToast(`Advanced to Chapter ${nextCh}`);
+          render();
+        },
+        onCancel: () => {
+          e.target.value = String(curCh);
+          render();
+        }
+      });
     });
     container.querySelectorAll('[data-dash-miss]').forEach((el) => {
       el.addEventListener('change', () => {
